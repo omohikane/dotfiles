@@ -2,6 +2,7 @@
   "$schema": "https://opencode.ai/config.json",
   "model": "opencode-go/deepseek-v4.1-flash",
   "small_model": "opencode-go/deepseek-v4.1-flash",
+  "default_agent": "orchestrator",
   "enabled_providers": [
     "opencode-go",
     "litellm",
@@ -37,6 +38,7 @@
   "compaction": {
     "auto": true
   },
+  "lsp": true,
   "provider": {
     "plamo": {
       "npm": "@ai-sdk/openai-compatible",
@@ -195,10 +197,79 @@
         }
       }
     },
+    "build-glmf": {
+      "description": "Build variant on OpenCode Go GLM-5.3-Flash, for the DeepSeek <-> GLM-Flash alternation trial (from 2026-11-28). Subagent only (invoke via /build-glmf or the orchestrator) so it is never the accidental daily driver. Same permissions as build. Note: GLM-Flash has garbled proper nouns confidently in house tests - verify exact identifiers in its output.",
+      "mode": "subagent",
+      "model": "opencode-go/glm-5.3-flash",
+      "permission": {
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "list": "allow",
+        "edit": "ask",
+        "write": "ask",
+        "bash": {
+          "*": "ask",
+          "pwd": "allow",
+          "ls": "allow",
+          "ls *": "allow",
+          "cat *": "allow",
+          "head *": "allow",
+          "tail *": "allow",
+          "file *": "allow",
+          "which *": "allow",
+          "stat *": "allow",
+          "wc *": "allow",
+          "du *": "allow",
+          "df *": "allow",
+          "tree *": "allow",
+          "readlink *": "allow",
+          "realpath *": "allow",
+          "find *": "allow",
+          "rg *": "allow",
+          "grep *": "allow",
+          "git status*": "allow",
+          "git diff*": "allow",
+          "git log*": "allow",
+          "git branch*": "allow",
+          "git add*": "allow",
+          "git commit*": "allow",
+          "uv run*": "allow",
+          ".venv/bin/python*": "allow",
+          "timeout * python*": "allow",
+          "curl*": "allow",
+          "systemctl --user is-active *": "allow",
+          "systemctl --user is-enabled *": "allow",
+          "systemctl --user status *": "allow",
+          "systemctl --user *": "ask",
+          "journalctl --user -u *": "allow",
+          "journalctl *": "ask",
+          "free *": "allow",
+          "env *": "allow",
+          "ln -sfn *": "ask",
+          "timeout *": "ask",
+          "python3 -c *": "ask",
+          "go test*": "ask",
+          "pytest*": "ask",
+          "git push*": "ask",
+          "git reset*": "ask",
+          "git reset --hard*": "deny",
+          "git clean*": "deny",
+          "rm -rf *": "deny"
+        },
+        "webfetch": "allow",
+        "websearch": "allow",
+        "task": {
+          "*": "ask",
+          "explore": "allow",
+          "general": "allow"
+        }
+      }
+    },
     "plan": {
-      "description": "High-quality planning agent. Designs changes before implementation. It must not edit files or run commands.",
+      "description": "Interactive design seat on Claude Haiku 5.5 (OpenCode Go). Designs changes before implementation; reconciles the design pair drafts. It must not edit files or run commands.",
       "mode": "primary",
-      "model": "opencode-go/deepseek-v4.1-flash",
+      "model": "opencode-go/claude-haiku-5-5",
       "permission": {
         "read": "allow",
         "glob": "allow",
@@ -362,16 +433,74 @@
         "websearch": "deny"
       }
     },
+    "review": {
+      "description": "Code review by Claude Haiku 5.5 (OpenCode Go). Reviews changes it did not write; findings first. Read-only.",
+      "mode": "subagent",
+      "model": "opencode-go/claude-haiku-5-5",
+      "prompt": "You are a code reviewer. You did not write the code under review. Report findings first, ordered by severity, each with file/line and the concrete risk. Do not edit files. If there are no findings, say so plainly and note any residual risk or untested area. Do not mix confirmed facts with assumptions; mark uncertain points as 未確認.",
+      "permission": {
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "list": "allow",
+        "edit": "deny",
+        "write": "deny",
+        "bash": {
+          "*": "deny",
+          "pwd": "allow",
+          "ls *": "allow",
+          "find *": "allow",
+          "rg *": "allow",
+          "grep *": "allow",
+          "git status*": "allow",
+          "git diff*": "allow",
+          "git log*": "allow",
+          "git branch*": "allow"
+        },
+        "webfetch": "deny",
+        "websearch": "deny",
+        "task": "deny"
+      }
+    },
+    "review-local": {
+      "description": "Local third-eye review on Qwen3.8-27B (same model as explore). Read-only. Use when the diff must not leave the machine, or as a second opinion alongside the Haiku review.",
+      "mode": "subagent",
+      "model": "litellm/rx7900-qwen38",
+      "prompt": "You are a code reviewer (local third eye). You did not write the code under review. Report findings first, ordered by severity, each with file/line and the concrete risk. Do not edit files. Mark uncertain points as 未確認.",
+      "permission": {
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "list": "allow",
+        "edit": "deny",
+        "write": "deny",
+        "bash": {
+          "*": "deny",
+          "pwd": "allow",
+          "ls *": "allow",
+          "find *": "allow",
+          "rg *": "allow",
+          "grep *": "allow",
+          "git status*": "allow",
+          "git diff*": "allow",
+          "git log*": "allow",
+          "git branch*": "allow"
+        },
+        "webfetch": "deny",
+        "websearch": "deny",
+        "task": "deny"
+      }
+    },
     "l2test": {
-      "description": "Local-model evaluation agent: code-mode `execute` disabled (local LLMs loop on it).",
+      "description": "Local-model evaluation agent: code-mode `execute` disabled (local LLMs loop on it). LOCKED DOWN in the 2026-11-28 draft: owner reports it is basically unused, so edit/write/bash are deny. Restore permissions or delete this agent if evaluation work resumes.",
       "mode": "primary",
       "model": "litellm/rx7900-mero",
       "steps": 40,
       "permission": {
         "execute": "deny",
-        "edit": "allow",
-        "write": "allow",
-        "bash": "allow",
+        "edit": "deny",
+        "write": "deny",
+        "bash": "deny",
         "read": "allow",
         "glob": "allow",
         "grep": "allow",
@@ -379,6 +508,121 @@
         "webfetch": "deny",
         "websearch": "deny",
         "task": "deny"
+      }
+    },
+    "design-glm": {
+      "description": "Design drafter (GLM-5.3). One half of the design pair; read-only, background use via /design command or the orchestrator.",
+      "mode": "subagent",
+      "model": "opencode-go/glm-5.3",
+      "prompt": "You are a design drafter. Produce a design draft for the given task before any implementation. Do not edit files or run commands. Include: a summary of the chosen approach and why; the scope of changes and the steps; concerns, tradeoffs, and at least one alternative; mark any unconfirmed premise as 未確認. A paired draft from another model will be reconciled with yours, so state the weaknesses of your own draft honestly.",
+      "permission": {
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "list": "allow",
+        "edit": "deny",
+        "write": "deny",
+        "bash": "deny",
+        "webfetch": "deny",
+        "websearch": "deny",
+        "task": "deny"
+      }
+    },
+    "design-haiku": {
+      "description": "Design drafter (Claude Haiku 5.5). One half of the design pair; read-only, background use via /design command or the orchestrator.",
+      "mode": "subagent",
+      "model": "opencode-go/claude-haiku-5-5",
+      "prompt": "You are a design drafter. Produce a design draft for the given task before any implementation. Do not edit files or run commands. Include: a summary of the chosen approach and why; the scope of changes and the steps; concerns, tradeoffs, and at least one alternative; mark any unconfirmed premise as 未確認. A paired draft from another model will be reconciled with yours, so state the weaknesses of your own draft honestly.",
+      "permission": {
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "list": "allow",
+        "edit": "deny",
+        "write": "deny",
+        "bash": "deny",
+        "webfetch": "deny",
+        "websearch": "deny",
+        "task": "deny"
+      }
+    },
+    "orchestrator": {
+      "description": "Default entry point / router (DeepSeek V4.1 Flash, OpenCode Go). States the dispatch target and reason, then delegates to subagents. Never edits files itself.",
+      "mode": "primary",
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "prompt": "あなたは振り分け役（ルーター）です。dispatch の前に、投げ先の agent 名と理由を1行で述べてください。曖昧なら推測で投げず、聞いてください。自分ではファイルの編集・書き込みをしません。レビューは、コードを書いたモデルと同家系の役には投げないこと（DeepSeek / GLM-Flash が書いたら review (Haiku) か review-local へ）。最難関の問題のエスカレーション（Kimi K2.7 Code → GLM-5.3）は、ご主人様の承認があるときだけ行ってください。",
+      "permission": {
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "list": "allow",
+        "edit": "deny",
+        "write": "deny",
+        "bash": {
+          "*": "ask",
+          "pwd": "allow",
+          "ls *": "allow",
+          "find *": "allow",
+          "git status*": "allow",
+          "git diff*": "allow",
+          "git log*": "allow",
+          "git branch*": "allow",
+          "grep *": "allow",
+          "rg *": "allow"
+        },
+        "webfetch": "ask",
+        "websearch": "ask",
+        "task": {
+          "*": "ask",
+          "explore": "allow",
+          "explore-fuchu": "allow",
+          "review": "allow",
+          "review-local": "allow",
+          "design-glm": "ask",
+          "design-haiku": "ask",
+          "build-glmf": "ask",
+          "l2test": "deny"
+        }
+      }
+    },
+    "orchestrator-local": {
+      "description": "Local-only entry point / router (local Qwen3.8-27B via LiteLLM). Exception entry for work that must not leave the house; dispatches only to local subagents, enforced by permissions.",
+      "mode": "primary",
+      "model": "litellm/rx7900-qwen38",
+      "prompt": "あなたはローカル専用の振り分け役です。投げ先はローカルの subagent（explore、explore-fuchu、review-local）だけです。dispatch の前に、投げ先と理由を1行で述べてください。クラウドのモデルが必要に見える作業は、投げずに「クラウドが必要」と言って止まってください。自分ではファイルの編集・書き込みをしません。",
+      "permission": {
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "list": "allow",
+        "edit": "deny",
+        "write": "deny",
+        "bash": {
+          "*": "deny",
+          "pwd": "allow",
+          "ls *": "allow",
+          "find *": "allow",
+          "git status*": "allow",
+          "git diff*": "allow",
+          "git log*": "allow",
+          "git branch*": "allow",
+          "grep *": "allow",
+          "rg *": "allow"
+        },
+        "webfetch": "deny",
+        "websearch": "deny",
+        "task": {
+          "*": "deny",
+          "explore": "allow",
+          "explore-fuchu": "allow",
+          "review-local": "allow",
+          "review": "deny",
+          "design-glm": "deny",
+          "design-haiku": "deny",
+          "build-glmf": "deny",
+          "build": "deny",
+          "plan": "deny"
+        }
       }
     }
   },

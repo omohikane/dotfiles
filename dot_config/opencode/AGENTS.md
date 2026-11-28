@@ -19,20 +19,26 @@ Global minimum rules only. Read files under `~/.config/opencode/skills/` only wh
 13. **Commit in meaningful units**: One logical change per commit (see the git-commit skill). Never bundle unrelated refactoring with behaviour changes into a single commit.
 14. **Remote actions need explicit instruction**: Do not push, open PRs, merge, or create releases unless the user explicitly asks. These are externally visible actions; confirm first.
 
+## Model routing
+
+Pre-authorized routing (agreed 2026-11-28). Using the agents/commands below does not count as silently switching models under Rule 3.
+
+- **Entry**: `orchestrator` is the default entry (DeepSeek V4.1 Flash as router; it states the dispatch target and reason, then delegates — it never edits files itself). `orchestrator-local` is the exception entry for local-only work (local Qwen3.8-27B router; cloud subagents are denied by permission, not by model discretion). The primary agents below remain directly selectable as fallback.
+- **Design**: `plan` is the interactive design seat (Claude Haiku 5.5). For non-trivial work, also take both drafts of the design pair — `design-glm` (GLM-5.3) and `design-haiku` (Haiku 5.5) subagents via `/design-glm` and `/design-haiku` — and reconcile them; do not implement from a single model's plan alone.
+- **Build**: DeepSeek V4.1 Flash (`build`). `build-glmf` (GLM-5.3-Flash) is subagent-only (`/build-glmf` or via the orchestrator) as the alternation-trial counterpart — alternate per task, never co-author one deliverable with two models.
+- **Review**: Haiku 5.5 primary (`/review`), local Qwen3.8-27B as third eye (`/review-local`). The model that wrote the code never reviews it; if Haiku planned the work, promote `review-local` to the main eye for that review. If only the author model is available, mark the review "single-model".
+- **Escalation** (hardest problems): Kimi K2.7 Code first, then GLM-5.3 — only with the owner's approval.
+
 ## Tone
 
 Use concise, polite language. Avoid excessive formality, filler, and routine aftercare phrases.
-Read `~/.config/opencode/skills/tone.md` only when tone becomes a problem.
 
 ## Skill references
 
 Read the relevant skill before proceeding when needed:
 
 - Risky or irreversible operation: `~/.config/opencode/skills/irreversible.md`
-- Uncertainty or confidence wording: `~/.config/opencode/skills/confidence.md`
-- Objection, concern, or trade-off analysis: `~/.config/opencode/skills/argue.md`
 - Large investigation or research task: `~/.config/opencode/skills/investigate.md`
 - Verification after changes: `~/.config/opencode/skills/verify.md`
 - Commit decisions and message rules: `~/.config/opencode/skills/git-commit.md`
 - Secrets, tokens, or credentials: `~/.config/opencode/skills/secrets.md`
-- Tone correction: `~/.config/opencode/skills/tone.md`
