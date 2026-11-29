@@ -17,7 +17,7 @@
 - ローカル LLM: `~/.config/llama-server/active.env` のシンボリックリンクを差し替えて切替
   （litellm :4000 → llama-server :11435）
   - 現在の既定: `qwen38-27b.env`（Qwen3.8-27B IQ4_XS / CTX=131072 / `--spec-type draft-mtp` の MTP 投機的デコードで decode 60 tok/s 前後）
-  - 予備: `g4-meromero.env`（会話用）, `ornith-hip.env`（高速 MoE 枠）, `orca-cyber.env`, `qwen38-unc-iq4.env`
+  - 予備: `g4-meromero.env`（会話用）, `ornith-hip.env`（高速 MoE 枠）, `orca-cyber.env`
   - 一括評価用: `eval-*.env`（`~/ai-workspace/output/eval/batch_runner.py` が生成）
 - litellm のローカルモデル名は **`rx7900-*`**（`rx6800-*` は廃止）。サービスは `systemctl --user` で稼働
 - opencode のデフォルトモデル: `opencode-go/deepseek-v4.1-flash`（OpenCode Go 契約・クラウド）。ローカルは `litellm/rx7900-*`（`~/.config/opencode/opencode.json`）

@@ -26,7 +26,6 @@ class LlamaModelSwitcher(CustomLogger):
     # 2026-10-25: RX7900 の現行 alias に更新（旧 rx6800-* は残す）
     MODEL_MAP = {
         # --- 旧名（互換のため残す）---
-        "rx6800-qw-base": "qwen36-base.env",
         "rx6800-mero": "g4-meromero.env",
         "rx6800-qwen38": "qwen38-27b.env",
         "rx6800-qwen38-xhigh": "qwen38-27b-xhigh.env",
@@ -37,8 +36,6 @@ class LlamaModelSwitcher(CustomLogger):
         "rx7900-qwen38-xhigh": "qwen38-27b-xhigh.env",
         "rx7900-ornith": "ornith-hip.env",
         "rx7900-mero": "g4-meromero.env",
-        "rx7900-qw-base": "qwen36-base.env",
-        "rx7900-orca-unc": "qwen38-unc-iq4.env",
         "rx7900-orca-cyber": "orca-cyber.env",
         # local-strata-flash は別サービス（:8080）なので対象外。
         # 切り替えるには llama 停止 + strata-on が必要で、ここでは扱わない。

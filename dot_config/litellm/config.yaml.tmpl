@@ -3,13 +3,6 @@
 ---
 
 model_list:
-  # === RX7900 ===
-  - model_name: rx7900-qw-base
-    litellm_params:
-      model: openai/qwen3.6-35b
-      api_base: http://endeavour-desktop-ryzen.netbird.cloud:11435/v1
-      api_key: dummy
-
   # === RX7900: Qwen3.8-27B ===
   # Qwen3.8-27B-UD-IQ4_XS.gguf (no-think 運用)
   - model_name: rx7900-qwen38
@@ -44,21 +37,23 @@ model_list:
       api_key: dummy
 
   # === RX7900: Qwen3.8-27B（主力プロファイル名。実体は active.env）===
-  # qwen38-27b.env / qwen38-27b-draft.env / qwen38-unc-iq4.env のどれをロードしても良い
+  # qwen38-27b.env / qwen38-27b-draft.env のどれをロードしても良い
   - model_name: rx7900-qwen38-draft
     litellm_params:
       model: openai/qwen38-27b-draft
       api_base: http://endeavour-desktop-ryzen.netbird.cloud:11435/v1
       api_key: dummy
 
-  # === RX7900: OrcaRouter 系（profile 名。実体は active.env が決める）===
-  # Uncensored IQ4_XS / active.env = qwen38-unc-iq4.env
-  - model_name: rx7900-orca-unc
+  # === RX7900: 常駐モデル（切替なし）===
+  # MODEL_MAP に無い名前なので switcher は何もしない。:11435 にロード済みのモデルが応答する。
+  # サブエージェント・検分用（モデル切替を起こしたくない場面で使う）。
+  - model_name: local-any
     litellm_params:
-      model: openai/qwen38-27b-uncensored
+      model: openai/local-any
       api_base: http://endeavour-desktop-ryzen.netbird.cloud:11435/v1
       api_key: dummy
 
+  # === RX7900: OrcaRouter 系（profile 名。実体は active.env が決める）===
   # OrcaSAQ-2 Cyber 27B / active.env = orca-cyber.env
   - model_name: rx7900-orca-cyber
     litellm_params:
