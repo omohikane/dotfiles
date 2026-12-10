@@ -1,5 +1,20 @@
 #!/usr/bin/env bash
+# llama-on: start llama-server@active (chezmoi managed)
 set -euo pipefail
 
+# If Strata holds the GPU, stop it first.
+if ss -ltn 2>/dev/null | grep -q ':8080 '; then
+  "$HOME/.local/bin/strata-off" >/dev/null 2>&1 || true
+  sleep 2
+fi
+
 systemctl --user start llama-server@active.service
-echo "llama-server started"
+for _ in $(seq 1 90); do
+  if curl -s -m 2 http://127.0.0.1:11435/health | grep -q '"ok"'; then
+    echo "llama-server started (:11435, $(readlink -f "$HOME/.config/llama-server/active.env"))"
+    exit 0
+  fi
+  sleep 2
+done
+echo "llama-server did not become healthy; check: journalctl --user -u llama-server@active -n 20" >&2
+exit 1

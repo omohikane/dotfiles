@@ -2,6 +2,11 @@
 # strata-off: stop Strata (chezmoi managed). Use before games / VRAM hogs.
 set -euo pipefail
 
-pkill -f '[s]erve/server.py' || true
-pkill -f '[e]ngine/strata --serve' || true
+# Kill whatever listens on :8080 (wrapper), then the engine child.
+for p in $(ss -ltnp 2>/dev/null | awk '/:8080 /{print $NF}' | grep -oP 'pid=\K[0-9]+' | sort -u); do
+  kill "$p" 2>/dev/null || true
+done
+pkill -f '[t]erminal/strata.py serve' 2>/dev/null || true
+pkill -f '[t]erminal/engine/strata --serve' 2>/dev/null || true
+pkill -f '[s]erve/server.py --engine strata' 2>/dev/null || true
 echo "strata stopped"
