@@ -17,14 +17,14 @@
 - マシン: `Endeavour-Desktop-Ryzen` / GPU: **RX 7900 XTX**（ROCm / HIP）
 - ローカル LLM: `~/.config/llama-server/active.env` のシンボリックリンクを差し替えて切替
   （litellm :4000 → llama-server :11435）
-  - 現在の既定: `qwen38-27b.env`（Qwen3.8-27B IQ4_XS / CTX=131072 / `--spec-type draft-mtp` の MTP 投機的デコードで decode 60 tok/s 前後）
-  - 予備: `g4-meromero.env`（会話用）, `ornith-hip.env`（高速 MoE 枠）, `orca-cyber.env`
+  - active.env → `qwen4-35b-a3b.env`（64K / KV q8_0 / MTP n-max 2）
+  - 予備: `g4-meromero.env`（会話用）
   - 一括評価用: `eval-*.env`（`~/ai-workspace/output/eval/batch_runner.py` が生成）
 - litellm のローカルモデル名は **`rx7900-*`**（`rx6800-*` は廃止）。サービスは `systemctl --user` で稼働
 - opencode のデフォルトモデル: `opencode-go/deepseek-v4.1-flash`（OpenCode Go 契約・クラウド）。ローカルは `litellm/rx7900-*`（`~/.config/opencode/opencode.json`）
 - DeepSeek 直プロバイダ（`deepseek`）は残高なし。`enabled_providers` で除外中（`opencode-go` / `litellm` / `plamo` / `opencode` のみ有効）
 - Zen（`opencode`）の無料モデルは GitHub 連携要件で弾かれる場合あり
-- LLM 評価レポート: `~/ai-workspace/reports/`（最新: `model-selection-2026-10-25.md`, `mtp-swap-in-rx7900xtx.md`）
+- LLM 評価レポート: `~/ai-workspace/reports/`（最新: `2026-10-25-model-selection.md`, `2026-10-28-mtp-swap-in-rx7900xtx.md`）
 
 ## GitHub リポジトリ
 
@@ -44,3 +44,15 @@
 
 - SSH: `~/.ssh/conf.d/`（`personal.conf` / `work.conf`）にホスト定義
   （`Fuchu-LLM-Server`, `AI-AgentOS`, `Proxmox-01`〜`03` など）
+
+## 運用知識
+
+- llama-cli (PATH) は build 9733 固定で arch qwen4exp を読めない → `~/.local/src/llama.cpp/build-hip/bin/llama-cli` を使う
+- Qwen4 の MTP は GGUF に焼き込み済み → `-md` を渡さない（`--spec-type draft-mtp` のみ）
+- LoRA プロファイルは実験: cyber-lora = 拒否低減・日本語混入の副作用あり / langfix = 効果未確認
+- build-hip.bak は復元点ではない（RUNPATH が live の build-hip/bin を指し、同梱 libs は build 12387）→ 戻すなら `git checkout 7f6ead10d` + 再ビルド
+- litellm `/health` は master key なしで 500 を返す（正常）。死活は `/v1/models` か `systemctl --user is-active` で見る
+- `local-any` はモデル切替を起こさない（切替を避けたい場面で使う）
+- switcher が 180 s を超えると 503 → litellm が当該 deployment を 60 s cooldown
+- build は primary 専用で subagent dispatch 不可
+- 一括 `chezmoi apply --force` は `~/.config/skkeleton/SKK-JISYO.user` を 2,316→1,135 行に上書きする
