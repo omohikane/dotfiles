@@ -8,16 +8,7 @@ model_list:
   - model_name: rx7900-qwen38
     litellm_params:
       model: openai/qwen38-27b
-      api_base: http://endeavour-desktop-ryzen.netbird.cloud:11435/v1
-      api_key: dummy
-
-  # === RX7900: Qwen3.8-27B xhigh（じっくり考える用）===
-  # Qwen3.8-27B-UD-IQ4_XS.gguf + reasoning_effort=xhigh
-  # 難しい問題をじっくり考えさせたい時に選択。~10 t/s と遅い
-  - model_name: rx7900-qwen38-xhigh
-    litellm_params:
-      model: openai/qwen38-27b
-      api_base: http://endeavour-desktop-ryzen.netbird.cloud:11435/v1
+      api_base: http://127.0.0.1:11435/v1
       api_key: dummy
 
   # === RX7900: Gemma roleplay / 会話 ===
@@ -25,23 +16,7 @@ model_list:
   - model_name: rx7900-mero
     litellm_params:
       model: openai/g4-meromero
-      api_base: http://endeavour-desktop-ryzen.netbird.cloud:11435/v1
-      api_key: dummy
-
-  # === RX7900: Ornith-1.5-35B-A3B（MoE 枠）===
-  # IQ4_XS / active.env = ornith-hip.env / CTX 65536 (parallel 1)
-  - model_name: rx7900-ornith
-    litellm_params:
-      model: openai/ornith-35b
-      api_base: http://endeavour-desktop-ryzen.netbird.cloud:11435/v1
-      api_key: dummy
-
-  # === RX7900: Qwen3.8-27B（主力プロファイル名。実体は active.env）===
-  # qwen38-27b.env / qwen38-27b-draft.env のどれをロードしても良い
-  - model_name: rx7900-qwen38-draft
-    litellm_params:
-      model: openai/qwen38-27b-draft
-      api_base: http://endeavour-desktop-ryzen.netbird.cloud:11435/v1
+      api_base: http://127.0.0.1:11435/v1
       api_key: dummy
 
   # === RX7900: 常駐モデル（切替なし）===
@@ -50,15 +25,7 @@ model_list:
   - model_name: local-any
     litellm_params:
       model: openai/local-any
-      api_base: http://endeavour-desktop-ryzen.netbird.cloud:11435/v1
-      api_key: dummy
-
-  # === RX7900: OrcaRouter 系（profile 名。実体は active.env が決める）===
-  # OrcaSAQ-2 Cyber 27B / active.env = orca-cyber.env
-  - model_name: rx7900-orca-cyber
-    litellm_params:
-      model: openai/orcasaq-2-27b
-      api_base: http://endeavour-desktop-ryzen.netbird.cloud:11435/v1
+      api_base: http://127.0.0.1:11435/v1
       api_key: dummy
 
 
@@ -76,6 +43,72 @@ model_list:
     litellm_params:
       model: openai/qwen3.8-flash-next
       api_base: http://127.0.0.1:8080/v1
+      api_key: dummy
+
+
+  # === STALE 2026-12-06: Strata: Qwen4-35B-A3B (daily baseline) ===
+  # STALE 2026-12-06: - model_name: local-strata-qwen4
+  # STALE 2026-12-06:   litellm_params:
+  # STALE 2026-12-06:     model: openai/qwen4-35b-a3b-custom-qwen4-daily
+  # STALE 2026-12-06:     api_base: http://127.0.0.1:8080/v1
+  # STALE 2026-12-06:     api_key: dummy
+
+
+  # === Strata: Flash-Next IQ2_XS (comparison) ===
+  - model_name: local-strata-fn
+    litellm_params:
+      model: openai/strata-iq2-xs-nocvec
+      api_base: http://127.0.0.1:8080/v1
+      api_key: dummy
+
+  # === RX7900: Qwen4-35B-A3B (base / abliterated) ===
+  - model_name: rx7900-qwen4
+    litellm_params:
+      model: openai/qwen4-35b-a3b
+      api_base: http://127.0.0.1:11435/v1
+      api_key: dummy
+
+  # === RX7900: Qwen4 ctx/KV arms (2026-12-08 pwn-03b compaction experiment) ===
+  - model_name: rx7900-qwen4-c32k-q8
+    litellm_params:
+      model: openai/qwen4-c32k-q8
+      api_base: http://127.0.0.1:11435/v1
+      api_key: dummy
+  - model_name: rx7900-qwen4-c64k-q8
+    litellm_params:
+      model: openai/qwen4-c64k-q8
+      api_base: http://127.0.0.1:11435/v1
+      api_key: dummy
+  - model_name: rx7900-qwen4-c128k-q8
+    litellm_params:
+      model: openai/qwen4-c128k-q8
+      api_base: http://127.0.0.1:11435/v1
+      api_key: dummy
+  - model_name: rx7900-qwen4-c128k-q4
+    litellm_params:
+      model: openai/qwen4-c128k-q4
+      api_base: http://127.0.0.1:11435/v1
+      api_key: dummy
+
+  # === RX7900: Qwen4 uncensored variants (2026-12-08 security comparison) ===
+  - model_name: rx7900-qwen4-unbound
+    litellm_params:
+      model: openai/qwen4-unbound
+      api_base: http://127.0.0.1:11435/v1
+      api_key: dummy
+
+  # === RX7900: Qwen4 base + cyber LoRA (2026-12-09) ===
+  - model_name: rx7900-qwen4-cyber-lora
+    litellm_params:
+      model: openai/qwen4-cyber-lora
+      api_base: http://127.0.0.1:11435/v1
+      api_key: dummy
+
+  # === RX7900: Qwen4 base + multilingual-fix LoRA (2026-12-09, 実験・未検証) ===
+  - model_name: rx7900-qwen4-langfix
+    litellm_params:
+      model: openai/qwen4-langfix
+      api_base: http://127.0.0.1:11435/v1
       api_key: dummy
 
 
@@ -102,13 +135,15 @@ model_list:
       api_key: os.environ/GEMINI_API_KEY
 
   # === Cloud: DeepSeek ===
-  - model_name: cloud-deepseek-fast
+  - model_name: deepseek-v4.1-flash
     litellm_params:
+      # 上流 ID は残高なしのため未検証。別名のみ公式名に合わせている（2026-12-09）。
       model: deepseek/deepseek-v4-flash
       api_key: os.environ/DEEPSEEK_API_KEY
 
-  - model_name: cloud-deepseek-strong
+  - model_name: deepseek-v4.1-pro
     litellm_params:
+      # 上流 ID は残高なしのため未検証。別名のみ公式名に合わせている（2026-12-09）。
       model: deepseek/deepseek-v4-pro
       api_key: os.environ/DEEPSEEK_API_KEY
 
@@ -143,7 +178,7 @@ router_settings:
 #  fallbacks:
 #    - sample:
 #        - cloud-gemini-lite
-#        - cloud-deepseek-fast
+#        - deepseek-v4.1-flash
 
 
 litellm_settings:

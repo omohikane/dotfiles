@@ -28,15 +28,17 @@ class LlamaModelSwitcher(CustomLogger):
         # --- 旧名（互換のため残す）---
         "rx6800-mero": "g4-meromero.env",
         "rx6800-qwen38": "qwen38-27b.env",
-        "rx6800-qwen38-xhigh": "qwen38-27b-xhigh.env",
-        "rx6800-ornith": "ornith-35b.env",
         # --- 現行 ---
         "rx7900-qwen38": "qwen38-27b.env",
-        "rx7900-qwen38-draft": "qwen38-27b-draft.env",
-        "rx7900-qwen38-xhigh": "qwen38-27b-xhigh.env",
-        "rx7900-ornith": "ornith-hip.env",
         "rx7900-mero": "g4-meromero.env",
-        "rx7900-orca-cyber": "orca-cyber.env",
+        "rx7900-qwen4": "qwen4-35b-a3b.env",
+        "rx7900-qwen4-c32k-q8": "qwen4-35b-a3b-c32k.env",
+        "rx7900-qwen4-c64k-q8": "qwen4-35b-a3b-c64k.env",
+        "rx7900-qwen4-c128k-q8": "qwen4-35b-a3b-c128k.env",
+        "rx7900-qwen4-c128k-q4": "qwen4-35b-a3b-c128k-q4.env",
+        "rx7900-qwen4-unbound": "qwen4-unbound.env",
+        "rx7900-qwen4-cyber-lora": "qwen4-cyber-lora.env",
+        "rx7900-qwen4-langfix": "qwen4-langfix.env",
         # local-strata-flash は別サービス（:8080）なので対象外。
         # 切り替えるには llama 停止 + strata-on が必要で、ここでは扱わない。
     }
@@ -54,6 +56,9 @@ class LlamaModelSwitcher(CustomLogger):
 
         # 同時に複数の切替処理が走らないようにする
         self._switch_lock = asyncio.Lock()
+
+        # 2026-12-09: sentinel 警告のログ溢れ防止（一度警告した path を記憶）
+        self._warned_sentinels: set[str] = set()
 
         logger.info("LlamaModelSwitcher initialized")
 
@@ -75,12 +80,9 @@ class LlamaModelSwitcher(CustomLogger):
 
         # 2026-10-25: 評価ハーネス等が llama-server を直接起動している間は切り替えない。
         #   そうしないと systemd 側が同じ :11435 を掴もうとして衝突する。
-        #   抑止: LLAMA_SWITCH_DISABLE=1、または /tmp/opencode/eval-active（6時間以内）の存在
-        sentinel = Path("/tmp/opencode/eval-active")
-        try:
-            guard = sentinel.exists() and (time.time() - sentinel.stat().st_mtime) < 6 * 3600
-        except OSError:
-            guard = False
+        #   抑止: LLAMA_SWITCH_DISABLE=1、または評価 sentinel（6時間以内）の存在
+        #   2026-12-09: /tmp/opencode/eval-active.<pid> も見る（legacy の eval-active は従来どおり）
+        guard = self._eval_guard_active()
         if os.environ.get("LLAMA_SWITCH_DISABLE") == "1" or guard:
             logger.info("Switch disabled (eval guard): model=%s", requested_model)
             return data
@@ -135,6 +137,61 @@ class LlamaModelSwitcher(CustomLogger):
             )
 
         return data
+
+    def _eval_guard_active(self) -> bool:
+        """評価 sentinel が有効かを判定する。
+
+        - legacy の exact `eval-active`: 存在し 6 時間以内なら有効（従来どおり）
+        - `eval-active.<pid>`: /proc/<pid> が存在する限り年齢に関係なく有効。
+          6 時間超でも PID が生きていれば有効のまま（警告は sentinel ごとに 1 回）。
+        - 死んだ PID: 無視（警告は sentinel ごとに 1 回）。
+        """
+        base = Path("/tmp/opencode/eval-active")
+        try:
+            if base.exists() and (time.time() - base.stat().st_mtime) < 6 * 3600:
+                return True
+        except OSError:
+            pass
+        # 2026-12-09: PID 付き sentinel (eval-active.<pid>) も対象。
+        active = False
+        for path in sorted(Path("/tmp/opencode").glob("eval-active.*")):
+            pid = path.name[len("eval-active."):]
+            if not pid.isdigit():
+                self._warn_sentinel_once(
+                    path, "Ignoring unrecognized eval sentinel: %s", path
+                )
+                continue
+            if not Path("/proc", pid).exists():
+                self._warn_sentinel_once(
+                    path,
+                    "Ignoring eval sentinel with dead PID: %s (pid %s)",
+                    path,
+                    pid,
+                )
+                continue
+            # PID が生きている限り有効。年齢は active 判定に使わない。
+            try:
+                age = time.time() - path.stat().st_mtime
+            except OSError:
+                age = None
+            if age is not None and age >= 6 * 3600:
+                self._warn_sentinel_once(
+                    path,
+                    "Eval sentinel older than 6h but pid %s is alive; "
+                    "keeping guard active: %s",
+                    pid,
+                    path,
+                )
+            active = True
+        return active
+
+    def _warn_sentinel_once(self, path: Path, msg: str, *args: object) -> None:
+        """同じ sentinel についての警告は 1 回だけ出す。"""
+        key = str(path)
+        if key in self._warned_sentinels:
+            return
+        self._warned_sentinels.add(key)
+        logger.warning(msg, *args)
 
     def _is_selected(self, target_env: Path) -> bool:
         try:
