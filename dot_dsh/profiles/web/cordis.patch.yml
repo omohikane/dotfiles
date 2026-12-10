@@ -19,13 +19,11 @@
         models:
           - id: rx7900-mero
           - id: rx7900-qwen38
-          - id: rx7900-qwen38-xhigh
           - id: rx7900-qw-base
-          - id: rx7900-ornith
           - id: local-strata-flash
           - id: qwen35-9b
-          - id: cloud-deepseek-fast
-          - id: cloud-deepseek-strong
+          - id: deepseek-v4.1-flash
+          - id: deepseek-v4.1-pro
           - id: cloud-gemini-lite
 - id: agent-default-model
   config:

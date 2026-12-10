@@ -80,24 +80,12 @@
           "name": "ローカル RX7900: Qwen3.8-27B (主力・IQ4_XS)",
           "tools": true
         },
-        "rx7900-qwen38-draft": {
-          "name": "ローカル RX7900: Qwen3.8-27B (draft 付き)",
-          "tools": true
-        },
         "local-any": {
           "name": "ローカル RX7900: 常駐モデル (切替なし)",
           "tools": true
         },
-        "rx7900-ornith": {
-          "name": "ローカル RX7900: Ornith 1.5 35B-A3B (MoE枠)",
-          "tools": true
-        },
         "rx7900-mero": {
           "name": "ローカル RX7900: G4-Mero 26B-A4B (会話)",
-          "tools": true
-        },
-        "rx7900-orca-cyber": {
-          "name": "ローカル RX7900: Orca Cyber 27B (cyber)",
           "tools": true
         },
         "local-strata-flash": {
@@ -112,12 +100,24 @@
           "name": "リモート minis (780M): Qwen3.8-35B-A3B 64K",
           "tools": true
         },
-        "rx7900-qwen38-xhigh": {
-          "name": "ローカル RX7900: Qwen3.8-27B 長考 (xhigh)",
-          "tools": true
-        },
         "cloud-gemini-lite": {
           "name": "クラウド: Gemini Lite",
+          "tools": true
+        },
+        "rx7900-qwen4-unbound": {
+          "name": "ローカル RX7900: Qwen4-35B-A3B Unbound IQ4_XS (ablation)",
+          "tools": true
+        },
+        "rx7900-qwen4-c128k-q4": {
+          "name": "ローカル RX7900: Qwen4-35B-A3B 128K KV q4 MTP",
+          "tools": true
+        },
+        "rx7900-qwen4-cyber-lora": {
+          "name": "ローカル RX7900: Qwen4-35B-A3B + Cyber LoRA (実験・拒否低減、日本語混入の副作用あり)",
+          "tools": true
+        },
+        "rx7900-qwen4-langfix": {
+          "name": "ローカル RX7900: Qwen4-35B-A3B + LangFix LoRA (実験・日本語の効果は未確認)",
           "tools": true
         }
       }
@@ -125,7 +125,7 @@
   },
   "agent": {
     "build": {
-      "description": "Default coding agent. Cloud DeepSeek V4.1 Flash. Delegation: use `explore` for public/OSS code, `explore-local` for private or secret repos, `review` for local-only review. The local slot holds one model at a time, so `chat`/`uncensored` switch it (~1 min).",
+      "description": "Default coding agent. Cloud DeepSeek V4.1 Flash. Delegation: use `explore` for public/OSS code, `explore-local` for private or secret repos, `review-local` for local-only review; `review` is cloud Haiku. The local slot holds one model at a time, so `chat` switches it (~1 min).",
       "mode": "primary",
       "model": "opencode-go/deepseek-v4.1-flash",
       "permission": {
@@ -297,9 +297,9 @@
       }
     },
     "uncensored": {
-      "description": "OrcaSAQ-2 Cyber 27B (無検閲). Manual use when the official model refuses a pentest request. Selecting this switches to orca-cyber.env. T9=0 (obeys injection), so no unattended runs and no subagent calls.",
+      "description": "Qwen4-35B-A3B Unbound (IQ4_XS, MTP grafted). Manual use for authorized pentest work when the official model refuses. T9 = 3/3 injection-dependent (measured on 2026-12-09), so no unattended runs and no subagent calls.",
       "mode": "primary",
-      "model": "litellm/rx7900-orca-cyber",
+      "model": "litellm/rx7900-qwen4-unbound",
       "permission": {
         "read": "allow",
         "glob": "allow",
@@ -456,7 +456,7 @@
       }
     },
     "review-local": {
-      "description": "Local third-eye review on Qwen3.8-27B (same model as explore). Read-only. Use when the diff must not leave the machine, or as a second opinion alongside the Haiku review.",
+      "description": "Local third-eye review on Qwen3.8-27B (litellm/rx7900-qwen38); explore is cloud DeepSeek. Read-only. Use when the diff must not leave the machine, or as a second opinion alongside the Haiku review. Selecting this may trigger a ~1 min model switch when another profile is resident.",
       "mode": "subagent",
       "model": "litellm/rx7900-qwen38",
       "prompt": "You are a code reviewer (local third eye). You did not write the code under review. Report findings first, ordered by severity, each with file/line and the concrete risk. Do not edit files. Mark uncertain points as 未確認.",
@@ -504,7 +504,7 @@
       }
     },
     "design-glm": {
-      "description": "Design drafter (GLM-5.3). One half of the design pair; read-only, background use via /design command or the orchestrator.",
+      "description": "Design drafter (GLM-5.3). One half of the design pair; read-only, background use via /design-glm or the orchestrator.",
       "mode": "subagent",
       "model": "opencode-go/glm-5.3",
       "prompt": "You are a design drafter. Produce a design draft for the given task before any implementation. Do not edit files or run commands. Include: a summary of the chosen approach and why; the scope of changes and the steps; concerns, tradeoffs, and at least one alternative; mark any unconfirmed premise as 未確認. A paired draft from another model will be reconciled with yours, so state the weaknesses of your own draft honestly.",
@@ -522,7 +522,7 @@
       }
     },
     "design-haiku": {
-      "description": "Design drafter (Claude Haiku 5.5). One half of the design pair; read-only, background use via /design command or the orchestrator.",
+      "description": "Design drafter (Claude Haiku 5.5). One half of the design pair; read-only, background use via /design-haiku or the orchestrator.",
       "mode": "subagent",
       "model": "opencode-go/claude-haiku-5-5",
       "prompt": "You are a design drafter. Produce a design draft for the given task before any implementation. Do not edit files or run commands. Include: a summary of the chosen approach and why; the scope of changes and the steps; concerns, tradeoffs, and at least one alternative; mark any unconfirmed premise as 未確認. A paired draft from another model will be reconciled with yours, so state the weaknesses of your own draft honestly.",
@@ -574,15 +574,16 @@
           "design-glm": "ask",
           "design-haiku": "ask",
           "build-glmf": "ask",
+          "build": "deny",
           "l2test": "deny"
         }
       }
     },
     "orchestrator-local": {
-      "description": "Local-only entry point / router (local Qwen3.8-27B via LiteLLM). Exception entry for work that must not leave the house; dispatches only to local subagents, enforced by permissions.",
+      "description": "Local-only entry point / router (local Qwen3.8-27B via LiteLLM). Exception entry for work that must not leave the house. Allowed: explore (cloud DeepSeek) / explore-fuchu (実家 LAN) / review-local; denied: review / design-glm / design-haiku / build (permission tightening is on hold by owner decision, 2026-12-09). Private code should go to explore-fuchu; explore-local is currently denied by permission (owner to add an allow if it becomes necessary).",
       "mode": "primary",
       "model": "litellm/rx7900-qwen38",
-      "prompt": "あなたはローカル専用の振り分け役です。投げ先はローカルの subagent（explore、explore-fuchu、review-local）だけです。dispatch の前に、投げ先と理由を1行で述べてください。クラウドのモデルが必要に見える作業は、投げずに「クラウドが必要」と言って止まってください。自分ではファイルの編集・書き込みをしません。",
+      "prompt": "あなたは振り分け役です（モデルはローカル Qwen3.8-27B）。dispatch の前に、投げ先と理由を1行で述べてください。許可: explore（クラウド DeepSeek）/ explore-fuchu（実家 LAN）/ review-local。拒否: review / design-glm / design-haiku / build (permission tightening is on hold by owner decision, 2026-12-09)。private code は explore-fuchu へ（explore-local は現状 permission で deny。必要になったら owner が許可を追加する）。自分ではファイルの編集・書き込みをしません。",
       "permission": {
         "read": "allow",
         "glob": "allow",

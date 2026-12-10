@@ -40,12 +40,6 @@
           "maxTokens": 16384
         },
         {
-          "id": "rx7900-ornith",
-          "name": "Ornith 1.5 35B-A3B (MoE枠)",
-          "contextWindow": 65536,
-          "maxTokens": 8192
-        },
-        {
           "id": "rx7900-mero",
           "name": "G4-Mero 26B-A4B (会話)",
           "contextWindow": 131072,
@@ -54,12 +48,6 @@
         {
           "id": "rx7900-orca-unc",
           "name": "Orca Uncensored 27B (creative)",
-          "contextWindow": 131072,
-          "maxTokens": 8192
-        },
-        {
-          "id": "rx7900-orca-cyber",
-          "name": "Orca Cyber 27B (cyber)",
           "contextWindow": 131072,
           "maxTokens": 8192
         },
@@ -106,13 +94,13 @@
           "maxTokens": 16384
         },
         {
-          "id": "cloud-deepseek-fast",
+          "id": "deepseek-v4.1-flash",
           "name": "DeepSeek Fast",
           "contextWindow": 128000,
           "maxTokens": 16384
         },
         {
-          "id": "cloud-deepseek-strong",
+          "id": "deepseek-v4.1-pro",
           "name": "DeepSeek Strong",
           "contextWindow": 128000,
           "maxTokens": 16384
