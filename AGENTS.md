@@ -7,6 +7,7 @@
   - `setup-docs/`: セットアップ手順書
   - `output/`: その他生成物（`todo.md`、計測スクリプト、`eval/` など）
 - ホーム直下にファイルを追加しない（重要）
+- `~/ai-workspace/` 配下に書く場合は、先に `~/ai-workspace/AGENTS.md` を読む（cwd がホームだと自動では読まれない）
 - このファイルは「ホーム（`~`）で opencode を実行したとき」の追加ルール。グローバル既定は `~/.config/opencode/AGENTS.md`
 - 長命プロセス（dev サーバ・テスト・ビルド）は `background` を明示して起動し、停止手順（PID / ポート / systemctl）を併記する
 - opencode 2.3.2 以降、タイムアウトしたコマンドは kill されずバックグラウンドで継続する。`timeout` を停止手段として使わず、明示的に停止する
