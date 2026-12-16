@@ -497,8 +497,12 @@
           "review": "allow",
           "review-local": "allow",
           "design-glm": "ask",
-          "design-haiku": "ask",
-          "build-glmf": "ask",
+          "worker": "allow",
+          "design-ember": "allow",
+          "verify-local": "allow",
+          "explore-local": "allow",
+          "architect": "ask",
+          "review-haiku": "ask",
           "build": "deny",
           "l2test": "deny"
         }
@@ -507,10 +511,10 @@
       "steps": 8
     },
     "orchestrator-local": {
-      "description": "Local-only entry point / router (local Qwen3.8-27B via LiteLLM). Exception entry for work that must not leave the house. Allowed: explore (cloud DeepSeek) / explore-fuchu (実家 LAN) / review-local; denied: review / design-glm / design-haiku / build (permission tightening is on hold by owner decision, 2026-12-09). Private code should go to explore-fuchu; explore-local is currently denied by permission (owner to add an allow if it becomes necessary).",
+      "description": "Local-only entry point / router (local Qwen4 via LiteLLM local-any). Exception entry for work that must not leave the house. Allowed: explore (cloud DeepSeek) / explore-fuchu (実家 LAN) / review-local; denied: review / design-glm / build (permission tightening is on hold by owner decision, 2026-12-09). Private code should go to explore-fuchu; explore-local is currently denied by permission (owner to add an allow if it becomes necessary).",
       "mode": "primary",
       "model": "litellm/local-any",
-      "prompt": "あなたは振り分け役です（モデルはローカル Qwen3.8-27B）。dispatch の前に、投げ先と理由を1行で述べてください。許可: explore（クラウド DeepSeek）/ explore-fuchu（実家 LAN）/ review-local。拒否: review / design-glm / design-haiku / build (permission tightening is on hold by owner decision, 2026-12-09)。private code は explore-fuchu へ（explore-local は現状 permission で deny。必要になったら owner が許可を追加する）。自分ではファイルの編集・書き込みをしません。",
+      "prompt": "あなたは振り分け役です（モデルはローカル Qwen4（local-any））。dispatch の前に、投げ先と理由を1行で述べてください。許可: explore（クラウド DeepSeek）/ explore-fuchu（実家 LAN）/ review-local。拒否: review / design-glm / build (permission tightening is on hold by owner decision, 2026-12-09)。private code は explore-fuchu へ（explore-local は現状 permission で deny。必要になったら owner が許可を追加する）。自分ではファイルの編集・書き込みをしません。",
       "permission": {
         "read": "allow",
         "glob": "allow",
@@ -539,8 +543,6 @@
           "review-local": "allow",
           "review": "deny",
           "design-glm": "deny",
-          "design-haiku": "deny",
-          "build-glmf": "deny",
           "build": "deny",
           "plan": "deny"
         }
