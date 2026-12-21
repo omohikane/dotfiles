@@ -18,7 +18,9 @@
     "pulseaudio",
     "network",
     "bluetooth",
+{{- if eq .host "laptop" }}
     "battery",
+{{- end }}
     "idle_inhibitor",
     "clock",
     "custom/notification",
@@ -57,6 +59,7 @@
     "tooltip-format": "{ifname} via {essid} ({ipaddr})",
     "on-click": "nm-connection-editor"
   },
+{{- if eq .host "laptop" }}
   "battery": {
     "format": "{capacity}% {icon}",
     "format-icons": [
@@ -68,6 +71,7 @@
     ],
     "tooltip": true
   },
+{{- end }}
   "tray": {
     "icon-size": 16,
     "spacing": 10

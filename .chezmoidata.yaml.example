@@ -1,5 +1,5 @@
-# Copy to ~/.config/chezmoi/chezmoi.yaml and uncomment your machine type
+# Copy to ~/.config/chezmoi/chezmoi.yaml, then uncomment one host (laptop / desktop / server)
 data:
-  machine:
-    # type: laptop
-    # type: desktop
+  host: laptop
+  # host: desktop
+  # host: server

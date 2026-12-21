@@ -1,3 +1,4 @@
+{{- if eq .host "laptop" -}}
 # 🖥️ ノートPC単体（eDP-1のみ）
 profile solo-edp {
   output eDP-1 {
@@ -87,3 +88,60 @@ profile work-dual-setup-no-vertical {
     disable
   }
 }
+{{ else if eq .host "desktop" -}}
+# 🖥️ デスクトップ トリプル構成 (sway host.conf と一致)
+profile desktop-triple {
+  output DP-1 {
+    mode 2560x1440@59.951Hz
+    position 0,1080
+  }
+  output DP-2 {
+    mode 2560x1440@59.951Hz
+    position 2560,0
+    transform 270
+  }
+  output HDMI-A-2 {
+    mode 1920x1080@60Hz
+    position 640,0
+  }
+}
+
+# 🖥️ デスクトップ デュアル構成 (DP-1 + DP-2)
+profile desktop-dual-dp {
+  output DP-1 {
+    mode 2560x1440@59.951Hz
+    position 0,1080
+  }
+  output DP-2 {
+    mode 2560x1440@59.951Hz
+    position 2560,0
+    transform 270
+  }
+}
+
+# 🖥️ デスクトップ デュアル構成 (DP-1 + HDMI-A-2)
+profile desktop-dual-hdmi {
+  output DP-1 {
+    mode 2560x1440@59.951Hz
+    position 0,1080
+  }
+  output HDMI-A-2 {
+    mode 1920x1080@60Hz
+    position 640,0
+  }
+}
+
+# 🖥️ 単一出力・未知の組み合わせ向けフォールバック (優先モードのみ、位置は触らない)
+profile fallback-single-preferred {
+  output "*" {
+    mode preferred
+  }
+}
+{{ else -}}
+# 🖥️ その他ホスト (server など): 単一出力フォールバックのみ
+profile fallback-single-preferred {
+  output "*" {
+    mode preferred
+  }
+}
+{{ end -}}

@@ -34,4 +34,9 @@ except Exception:
 L="$(llama_name)"
 S="$(strata_name)"
 
+# 両方停止中は何も出力しない（waybar が custom モジュールを隠す）
+if [ "$L" = "off" ] && [ "$S" = "off" ]; then
+    exit 0
+fi
+
 echo "{\"text\": \" LLM S:${S} L:${L}\", \"tooltip\": \"strata: ${S} (:8080) / llama: ${L} (:11435)\"}"
