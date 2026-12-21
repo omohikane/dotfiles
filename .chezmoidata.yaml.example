@@ -1,5 +1,8 @@
-# Copy to ~/.config/chezmoi/chezmoi.yaml, then uncomment one host (laptop / desktop / server)
-data:
-  host: laptop
-  # host: desktop
-  # host: server
+# Shared machine/role profiles live in the repo's `.chezmoidata.yaml`.
+# Per-machine config (~/.config/chezmoi/chezmoi.toml) only selects the alias:
+#
+#   [data]
+#   machine = "laptop-main"   # or "desktop-main"
+#
+# The legacy `host` key (laptop / desktop / server) is deprecated; it is only
+# used as a fallback when `machine` is unset or unknown.

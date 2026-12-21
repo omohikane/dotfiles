@@ -1,0 +1,200 @@
+# Shared role/machine profiles (rendered via chezmoi templates)
+roles:
+  laptop:
+    has_battery: true
+    has_brightness: true
+    waybar_profile: full
+    gui: true
+  desktop:
+    has_battery: false
+    has_brightness: false
+    waybar_profile: full
+    gui: true
+  server:
+    has_battery: false
+    has_brightness: false
+    waybar_profile: full
+    gui: false
+
+machines:
+  laptop-main:
+    role: laptop
+    waybar_profile: full
+    pkg_lists: [core, utils, dev, fonts, sway, laptop]
+    display_outputs:
+      - { name: "eDP-1", mode: "1920x1200@60Hz", scale: "1.25" }
+    sway_extra: |
+      workspace 1 output eDP-1
+    kanshi_profiles: |
+      # 🖥️ ノートPC単体（eDP-1のみ）
+      profile solo-edp {
+        output eDP-1 {
+          mode 1920x1200
+        }
+      }
+
+      # 🖥️ 外部モニタ EV2795（シングル運用）
+      profile single-ev2795-53453072 {
+        output eDP-1 {
+          mode 1920x1200
+        }
+        output "Eizo Nanao Corporation EV2795 53453072" {
+          mode 2560x1440
+        }
+      }
+
+      # 🖥️ デュアルモニタ EV2450 + EV2455
+      profile dual-ev2450-ev2455 {
+        output eDP-1 {
+          mode 1920x1200
+        }
+        output "Eizo Nanao Corporation EV2450 24776026" {
+          mode 1920x1080
+        }
+        output "Eizo Nanao Corporation EV2455 0x0533B657" {
+          mode 1920x1200
+        }
+      }
+
+      # Dual EV2795
+      profile home-dual-ev2795 {
+        output eDP-1 {
+          mode 1920x1200
+          position 640,1440
+        }
+        output "Eizo Nanao Corporation EV2795 52326062" {
+          mode 2560x1440
+          position 2560,0
+          transform 90
+        }
+        output "Eizo Nanao Corporation EV2795 52324062" {
+          mode 2560x1440
+          position 0,0
+        }
+      }
+
+      # Unknown output
+      profile fallback-anywhere {
+        output eDP-1 {
+          mode 1920x1200
+        }
+        output "*" {
+          mode 1920x1200
+        }
+      }
+
+
+      # 🖥️ 現在のトリプルモニタ構成
+      profile work-triple-setup {
+        output eDP-1 {
+          mode 1920x1200
+          position 1920,1200
+        }
+        output "Eizo Nanao Corporation EV2455 0x0533B657" {
+          mode 1920x1200
+          position 1920,0
+        }
+        output "Eizo Nanao Corporation EV2450 24776026" {
+          mode 1920x1080
+          position 3840,0
+          transform 270
+        }
+      }
+
+      # 🖥️ 縦置きモニタなしのデュアル構成
+      profile work-dual-setup-no-vertical {
+        output eDP-1 {
+          mode 1920x1200
+          position 1920,1200
+        }
+        output "Eizo Nanao Corporation EV2455 0x0533B657" {
+          mode 1920x1200
+          position 1920,0
+        }
+        output "Eizo Nanao Corporation EV2450 24776026" {
+          disable
+        }
+      }
+  desktop-main:
+    role: desktop
+    waybar_profile: full
+    pkg_lists: [core, utils, dev, ai, fonts, sway]
+    display_outputs:
+      - { name: "DP-1", mode: "2560x1440@59.951Hz", position: "0 1080" }
+      - { name: "DP-2", mode: "2560x1440@59.951Hz", position: "2560 0", transform: "270" }
+      - { name: "HDMI-A-2", mode: "1920x1080@60Hz", position: "640 0" }
+    sway_extra: |
+      # Workspace assignment
+      workspace 1 output DP-1
+      workspace 2 output HDMI-A-2
+      workspace 3 output DP-2
+      workspace 4 output DP-1
+      workspace 5 output DP-1
+      workspace 6 output DP-2
+
+      # Tablet: absolute mapping to main display
+      input type:tablet_tool {
+          map_to_output DP-1
+      }
+
+      # Display toggle
+      bindsym $mod+F1 exec ~/.local/bin/display-toggle.sh single
+      bindsym $mod+F2 exec ~/.local/bin/display-toggle.sh dual
+      bindsym $mod+F3 exec ~/.local/bin/display-toggle.sh triple
+    kanshi_profiles: |
+      # 🖥️ デスクトップ トリプル構成 (sway host.conf と一致)
+      profile desktop-triple {
+        output DP-1 {
+          mode 2560x1440@59.951Hz
+          position 0,1080
+        }
+        output DP-2 {
+          mode 2560x1440@59.951Hz
+          position 2560,0
+          transform 270
+        }
+        output HDMI-A-2 {
+          mode 1920x1080@60Hz
+          position 640,0
+        }
+      }
+
+      # 🖥️ デスクトップ デュアル構成 (DP-1 + DP-2)
+      profile desktop-dual-dp {
+        output DP-1 {
+          mode 2560x1440@59.951Hz
+          position 0,1080
+        }
+        output DP-2 {
+          mode 2560x1440@59.951Hz
+          position 2560,0
+          transform 270
+        }
+      }
+
+      # 🖥️ デスクトップ デュアル構成 (DP-1 + HDMI-A-2)
+      profile desktop-dual-hdmi {
+        output DP-1 {
+          mode 2560x1440@59.951Hz
+          position 0,1080
+        }
+        output HDMI-A-2 {
+          mode 1920x1080@60Hz
+          position 640,0
+        }
+      }
+
+      # 🖥️ 単一出力・未知の組み合わせ向けフォールバック (優先モードのみ、位置は触らない)
+      profile fallback-single-preferred {
+        output "*" {
+          mode preferred
+        }
+      }
+  # laptop-light:   # future lightweight laptop example
+  #   role: laptop
+  #   waybar_profile: light
+  #   pkg_lists: [core, utils, dev, fonts, sway, laptop]
+  #   display_outputs:
+  #     - { name: "eDP-1", mode: "1920x1080@60Hz", scale: "1.0" }
+  #   kanshi_profiles: |
+  #     profile solo { output eDP-1 { mode 1920x1080 } }

@@ -1,15 +1,23 @@
+{{- $alias := index . "machine" | default "" -}}
+{{- $machines := index . "machines" | default dict -}}
+{{- $m := index $machines $alias | default dict -}}
+{{- $role := index $m "role" | default (index . "host" | default "server") -}}
+{{- $rd := index (index . "roles" | default dict) $role | default dict -}}
+{{- $hasBattery := index $rd "has_battery" | default false -}}
+{{- $hasBrightness := index $rd "has_brightness" | default false -}}
+{{- $waybarProfile := index $m "waybar_profile" | default (index $rd "waybar_profile" | default "full") -}}
 [Unit]
 Description=llama-server (%i)
 After=network.target
 
 [Service]
-{{- if eq .host "server" }}
+{{- if eq $role "server" }}
 # server: ExecStart expands ${VAR} from this file
 EnvironmentFile=%h/.config/llama-server/%i.env
 {{- end }}
 # client: do NOT export the env file. TEMP=0.8 in it segfaults HIP init
 # (libamdhip64) on kernel 7.2.x; llama-run sources the file itself.
-ExecStart={{ if eq .host "server" }}/usr/bin/llama-server \
+ExecStart={{ if eq $role "server" }}/usr/bin/llama-server \
   -m ${MODEL} -ngl ${NGL} --device ${DEVICE} \
   -fa ${FA} -c ${CTX} -b ${BATCH} -ub ${UBATCH} \
   --host ${HOST} --port ${PORT} \

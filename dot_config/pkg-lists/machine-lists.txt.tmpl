@@ -1,0 +1,5 @@
+{{- $machines := index . "machines" | default dict -}}
+{{- $m := index $machines (index . "machine" | default "") | default dict -}}
+{{- range index $m "pkg_lists" | default list -}}
+{{ . }}
+{{ end -}}

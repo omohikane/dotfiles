@@ -1,3 +1,11 @@
+{{- $alias := index . "machine" | default "" -}}
+{{- $machines := index . "machines" | default dict -}}
+{{- $m := index $machines $alias | default dict -}}
+{{- $role := index $m "role" | default (index . "host" | default "server") -}}
+{{- $rd := index (index . "roles" | default dict) $role | default dict -}}
+{{- $hasBattery := index $rd "has_battery" | default false -}}
+{{- $hasBrightness := index $rd "has_brightness" | default false -}}
+{{- $waybarProfile := index $m "waybar_profile" | default (index $rd "waybar_profile" | default "full") -}}
 {
   "layer": "top",
   "position": "top",
@@ -18,7 +26,7 @@
     "pulseaudio",
     "network",
     "bluetooth",
-{{- if eq .host "laptop" }}
+{{- if $hasBattery }}
     "battery",
 {{- end }}
     "idle_inhibitor",
@@ -59,7 +67,7 @@
     "tooltip-format": "{ifname} via {essid} ({ipaddr})",
     "on-click": "nm-connection-editor"
   },
-{{- if eq .host "laptop" }}
+{{- if $hasBattery }}
   "battery": {
     "format": "{capacity}% {icon}",
     "format-icons": [
