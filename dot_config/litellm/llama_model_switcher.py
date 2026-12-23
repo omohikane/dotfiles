@@ -31,6 +31,8 @@ class LlamaModelSwitcher(CustomLogger):
         # --- 現行 ---
         "rx7900-qwen38": "qwen38-27b.env",
         "rx7900-mero": "g4-meromero.env",
+        "rx7900-g4-meromero": "g4-meromero.env",
+        "rx7900-glimmer-gsq": "glimmer-15-gsq-rco-iq3_s.env",
         "rx7900-qwen4": "qwen4-35b-a3b.env",
         "rx7900-qwen4-c32k-q8": "qwen4-35b-a3b-c32k.env",
         "rx7900-qwen4-c64k-q8": "qwen4-35b-a3b-c64k.env",

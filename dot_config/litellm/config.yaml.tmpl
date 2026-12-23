@@ -19,6 +19,20 @@ model_list:
       api_base: http://127.0.0.1:11435/v1
       api_key: dummy
 
+  # 棚: 無検閲（rx7900-mero のエイリアス。同じ g4-meromero.env を指す）
+  - model_name: rx7900-g4-meromero
+    litellm_params:
+      model: openai/g4-meromero
+      api_base: http://127.0.0.1:11435/v1
+      api_key: dummy
+
+  # 棚: 会話（glimmer-15-gsq-rco-iq3_s.env / Glimmer 1.5 30B GSQ-RCO IQ3_S）
+  - model_name: rx7900-glimmer-gsq
+    litellm_params:
+      model: openai/glimmer-gsq-rco-iq3s
+      api_base: http://127.0.0.1:11435/v1
+      api_key: dummy
+
   # === RX7900: 常駐モデル（切替なし）===
   # MODEL_MAP に無い名前なので switcher は何もしない。:11435 にロード済みのモデルが応答する。
   # サブエージェント・検分用（モデル切替を起こしたくない場面で使う）。
@@ -56,6 +70,15 @@ model_list:
 
   # === Strata: Flash-Next IQ2_XS (comparison) ===
   - model_name: local-strata-fn
+    litellm_params:
+      model: openai/strata-iq2-xs-nocvec
+      api_base: http://127.0.0.1:8080/v1
+      api_key: dummy
+
+  # 棚: 保険（Strata 手動 :8080 / local-strata-flash と併存）
+  # 2026-12-23 実測: 現行 Strata は upstream model id を厳格チェックし
+  #   strata-iq2-xs-nocvec 以外は 404（model 'qwen3.8-flash-next' is not loaded）。
+  - model_name: rx7900-flash-next
     litellm_params:
       model: openai/strata-iq2-xs-nocvec
       api_base: http://127.0.0.1:8080/v1
@@ -109,6 +132,42 @@ model_list:
     litellm_params:
       model: openai/qwen4-langfix
       api_base: http://127.0.0.1:11435/v1
+      api_key: dummy
+
+  # === RX7900: boosts eval arms (2026-12-19, eval server :18080) ===
+  # Not listed in llama_model_switcher.MODEL_MAP: these names route to the
+  # manually started eval server on 127.0.0.1:18080 and never switch
+  # active.env or restart llama-server@active. Start ONE eval env at a time.
+  - model_name: rx7900-qwen4-boosts
+    litellm_params:
+      model: openai/qwen4-boosts
+      api_base: http://127.0.0.1:18080/v1
+      api_key: dummy
+  - model_name: rx7900-glimmer-15-boosts
+    litellm_params:
+      model: openai/glimmer-15-boosts
+      api_base: http://127.0.0.1:18080/v1
+      api_key: dummy
+
+  # === RX7900: NemoChonk Strata Compact (2026-12-20 trial/short bench) ===
+  # Manual Strata server on 127.0.0.1:18081 (DMTP-5 off, ctx 65536); NOT resident.
+  # Not listed in llama_model_switcher.MODEL_MAP: these names route to a manually
+  # started server and never switch active.env or restart llama-server@active.
+  # Start/stop procedure: ~/.config/litellm/README-models-2026-12-20.md
+  - model_name: rx7900-nemochonk-compact
+    litellm_params:
+      model: openai/nemochonk-compact
+      api_base: http://127.0.0.1:18081/v1
+      api_key: dummy
+
+  # === RX7900: uncensored Muse Glimmer 1.5 Q6_K (2026-12-21 task4 trial) ===
+  # Manual llama-server (rdna-boosts build, DFlash drafter, ctx 8192) on
+  # 127.0.0.1:18082; NOT resident. Not in MODEL_MAP.
+  # Start/stop procedure: ~/.config/litellm/README-models-2026-12-20.md
+  - model_name: rx7900-glimmer-uncensored
+    litellm_params:
+      model: openai/glimmer-15-uncensored
+      api_base: http://127.0.0.1:18082/v1
       api_key: dummy
 
 
