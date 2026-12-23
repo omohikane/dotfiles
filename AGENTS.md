@@ -6,6 +6,7 @@
   - `reports/`: レポート（モデル評価・調査結果など）
   - `setup-docs/`: セットアップ手順書
   - `output/`: その他生成物（`todo.md`、計測スクリプト、`eval/` など）
+- **ai-workspace はコミット＆push 同期運用**： セッション内で生成物を確定させたら、その場で小さなコミット（1生成物＝1コミット）を作り push する
 - ホーム直下にファイルを追加しない（重要）
 - `~/ai-workspace/` 配下に書く場合は、先に `~/ai-workspace/AGENTS.md` を読む（cwd がホームだと自動では読まれない）
 - このファイルは「ホーム（`~`）で opencode を実行したとき」の追加ルール。グローバル既定は `~/.config/opencode/AGENTS.md`
