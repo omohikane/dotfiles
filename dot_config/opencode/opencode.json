@@ -7,7 +7,8 @@
     "opencode-go",
     "litellm",
     "plamo",
-    "opencode"
+    "opencode",
+    "sakura-ai"
   ],
   "snapshot": true,
   "share": "manual",
@@ -134,6 +135,65 @@
         },
         "cloud-gemini-lite": {
           "name": "クラウド: Gemini Lite",
+          "tools": true
+        }
+      }
+    },
+    "sakura-ai": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "さくらのAI Engine",
+      "options": {
+        "baseURL": "https://api.ai.sakura.ad.jp/v1",
+        "apiKey": "{env:SAKURA_AI_ENGINE_TOKEN}",
+        "timeout": 600000
+      },
+      "models": {
+        "gpt-oss-120b": {
+          "name": "Sakura: gpt-oss-120b (131K)",
+          "limit": {
+            "context": 131072,
+            "output": 32000
+          },
+          "tools": true
+        },
+        "preview/gemma-4-31B-it": {
+          "name": "Sakura: Gemma 4 31B IT preview (262K)",
+          "limit": {
+            "context": 262144,
+            "output": 32000
+          },
+          "tools": true
+        },
+        "preview/Qwen3.6-35B-A3B": {
+          "name": "Sakura: Qwen3.6-35B-A3B preview (262K)",
+          "limit": {
+            "context": 262144,
+            "output": 32000
+          },
+          "tools": true
+        },
+        "preview/Kimi-K2.7-Code": {
+          "name": "Sakura: Kimi-K2.7-Code preview (262K)",
+          "limit": {
+            "context": 262144,
+            "output": 32000
+          },
+          "tools": true
+        },
+        "preview/GLM-5.3-Flash": {
+          "name": "Sakura: GLM-5.3-Flash preview (1M)",
+          "limit": {
+            "context": 1048575,
+            "output": 32000
+          },
+          "tools": true
+        },
+        "preview/DeepSeek-V4.1-Flash-1017": {
+          "name": "Sakura: DeepSeek-V4.1-Flash-1017 preview (1M)",
+          "limit": {
+            "context": 1048575,
+            "output": 32000
+          },
           "tools": true
         }
       }
