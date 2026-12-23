@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # llama-run <env-name>: backend-aware llama-server launcher (chezmoi managed)
 # Reads ~/.config/llama-server/<env-name>.env, picks HIP (default) or Vulkan binary.
+# 2026-12-19: BACKEND=hip-boosts selects ~/.local/src/llama.cpp-rdna-boosts
+# (boosts pinned build 13404); BIN_DIR can be overridden in the env file or
+# caller environment. Existing hip/Vulkan branches are unchanged.
 set -euo pipefail
 
 ENV_NAME="${1:?usage: llama-run <env-name>}"
@@ -9,7 +12,6 @@ ENV_FILE="$HOME/.config/llama-server/${ENV_NAME}.env"
 source "$ENV_FILE"
 
 BACKEND="${BACKEND:-hip}"
-BIN_DIR="$HOME/.local/src/llama.cpp"
 
 ARGS=(
   -m "${MODEL}"
@@ -27,9 +29,15 @@ ARGS=(
 )
 
 if [ "$BACKEND" = "hip" ]; then
+  BIN_DIR="${BIN_DIR:-$HOME/.local/src/llama.cpp}"
+  # shellcheck disable=SC2086
+  exec "$BIN_DIR/build-hip/bin/llama-server" "${ARGS[@]}" ${EXTRA_ARGS:-}
+elif [ "$BACKEND" = "hip-boosts" ]; then
+  BIN_DIR="${BIN_DIR:-$HOME/.local/src/llama.cpp-rdna-boosts}"
   # shellcheck disable=SC2086
   exec "$BIN_DIR/build-hip/bin/llama-server" "${ARGS[@]}" ${EXTRA_ARGS:-}
 else
+  BIN_DIR="${BIN_DIR:-$HOME/.local/src/llama.cpp}"
   # shellcheck disable=SC2086
   exec "$BIN_DIR/build-stable/bin/llama-server" "${ARGS[@]}" --device "${DEVICE:?DEVICE missing for vulkan}" ${EXTRA_ARGS:-}
 fi
