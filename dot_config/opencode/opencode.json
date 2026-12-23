@@ -108,6 +108,18 @@
           "name": "ローカル RX7900: G4-Mero 26B-A4B (会話)",
           "tools": true
         },
+        "rx7900-g4-meromero": {
+          "name": "ローカル RX7900: G4-Mero 26B-A4B (無検閲・rx7900-mero エイリアス)",
+          "tools": true
+        },
+        "rx7900-glimmer-gsq": {
+          "name": "ローカル RX7900: Muse-Glimmer-1.5-30B GSQ-RCO IQ3_S (会話)",
+          "tools": true
+        },
+        "rx7900-flash-next": {
+          "name": "ローカル (:8080・手動): Strata Qwen3.8-Flash-Next (保険)",
+          "tools": true
+        },
         "local-strata-flash": {
           "name": "ローカル (:8080): Strata Flash-Next 128K",
           "tools": true
@@ -129,7 +141,7 @@
   },
   "agent": {
     "build": {
-      "description": "Default coding agent. Cloud DeepSeek V4.1 Flash. Delegation: use `explore` for public/OSS code, `explore-local` for private or secret repos, `review-local` for local-only review; `review` is cloud Haiku. The local slot holds one model at a time, so `chat` switches it (~1 min).",
+      "description": "Default interactive coding agent on DeepSeek V4.1 Flash. Delegate routine independent chunks to worker/worker-go (Hy4 Flash), web research to web-research, and code exploration to explore (public/OSS) or explore-local (private). Reviews go to review (Ember) or review-local. The local slot holds one model at a time, so `chat` switches it (~1 min).",
       "mode": "primary",
       "model": "opencode-go/deepseek-v4.1-flash",
       "permission": {
@@ -194,16 +206,19 @@
           "*": "ask",
           "explore": "allow",
           "explore-local": "allow",
-          "general": "allow"
+          "general": "allow",
+          "worker": "allow",
+          "worker-go": "allow",
+          "web-research": "allow"
         }
       },
       "temperature": 0.15,
-      "steps": 30
+      "steps": 80
     },
     "plan": {
-      "description": "Interactive design seat on DeepSeek V4.1 Flash. Designs changes before implementation; must not edit files. Escalate hard design to architect (Kimi).",
+      "description": "Interactive design seat on Muse Ember 1.1 (OpenCode Go). Designs changes before implementation; must not edit files. Use design-glm only when Ember is stuck, and architect (Kimi K3.1 Pro Fast) only with owner approval.",
       "mode": "primary",
-      "model": "opencode-go/deepseek-v4.1-flash",
+      "model": "opencode-go/muse-ember-1.1",
       "permission": {
         "read": "allow",
         "glob": "allow",
@@ -212,15 +227,20 @@
         "edit": "deny",
         "write": "deny",
         "bash": "deny",
-        "webfetch": "deny",
-        "websearch": "deny",
+        "webfetch": "allow",
+        "websearch": "allow",
         "task": {
           "*": "ask",
-          "explore": "allow"
+          "explore": "allow",
+          "explore-local": "allow",
+          "explore-fuchu": "allow",
+          "web-research": "allow",
+          "design-glm": "ask",
+          "architect": "ask"
         }
       },
       "temperature": 0.15,
-      "steps": 10
+      "steps": 30
     },
     "chat": {
       "description": "Conversation only: no file edits, no shell. Selecting this switches llama-server to MeroMero (g4-meromero.env, about 1 minute).",
@@ -309,7 +329,8 @@
         "webfetch": "deny",
         "websearch": "deny",
         "task": "deny"
-      }
+      },
+      "steps": 16
     },
     "explore": {
       "description": "Cheap read-only codebase exploration on cloud DeepSeek Flash. Use for public/OSS repos and broad searches: parallel-safe, no GPU use. Do NOT use for private or secret code (file contents leave the machine).",
@@ -338,7 +359,7 @@
         "websearch": "deny"
       },
       "temperature": 0.1,
-      "steps": 12
+      "steps": 20
     },
     "explore-local": {
       "description": "Read-only codebase exploration on the resident local model (no switch). Use for private/secret repos where files must not leave the machine. Serialized on the single :11435 slot (parallel=1), so it is slower and shares the GPU with review.",
@@ -365,10 +386,11 @@
         },
         "webfetch": "deny",
         "websearch": "deny"
-      }
+      },
+      "steps": 20
     },
     "review": {
-      "description": "Code review by Muse Ember 1.1 (OpenCode Go). Manual/high-value diffs only; daily review goes to review-local. Read-only, findings first.",
+      "description": "Code review by Muse Ember 1.1 (OpenCode Go), primary reviewer. Read-only, findings first. Use review-local for private/offline diffs or a third eye; review-haiku is manual and decisive-case-only.",
       "mode": "subagent",
       "model": "opencode-go/muse-ember-1.1",
       "prompt": "You are a code reviewer. You did not write the code under review. Report findings first, ordered by severity, each with file/line and the concrete risk. Do not edit files. If there are no findings, say so plainly and note any residual risk or untested area. Do not mix confirmed facts with assumptions; mark uncertain points as 未確認.",
@@ -396,10 +418,10 @@
         "task": "deny"
       },
       "temperature": 0.1,
-      "steps": 10
+      "steps": 24
     },
     "review-local": {
-      "description": "Local third-eye review on Qwen3.8-27B (litellm/rx7900-qwen38); explore is cloud DeepSeek. Read-only. Use when the diff must not leave the machine, or as a second opinion alongside the Haiku review. Selecting this may trigger a ~1 min model switch when another profile is resident.",
+      "description": "Local third-eye review on the resident local model via LiteLLM local-any (no model switch). Use for private/offline diffs or as a third eye alongside review (Ember). Read-only.",
       "mode": "subagent",
       "model": "litellm/local-any",
       "prompt": "You are a code reviewer (local third eye). You did not write the code under review. Report findings first, ordered by severity, each with file/line and the concrete risk. Do not edit files. Mark uncertain points as 未確認.",
@@ -425,7 +447,8 @@
         "webfetch": "deny",
         "websearch": "deny",
         "task": "deny"
-      }
+      },
+      "steps": 24
     },
     "l2test": {
       "description": "Local-model evaluation agent: code-mode `execute` disabled (local LLMs loop on it). LOCKED DOWN in the 2026-11-28 draft: owner reports it is basically unused, so edit/write/bash are deny. Restore permissions or delete this agent if evaluation work resumes.",
@@ -447,10 +470,10 @@
       }
     },
     "design-glm": {
-      "description": "Design challenger (GLM-5.3). Independent second opinion only, paired with design-ember on high-risk design. Read-only.",
+      "description": "Second-opinion design challenger (GLM-5.3 Fast). Use only when Ember is stuck; manual/ask; read-only.",
       "mode": "subagent",
-      "model": "opencode-go/glm-5.3",
-      "prompt": "You are a design drafter. Produce a design draft for the given task before any implementation. Do not edit files or run commands. Include: a summary of the chosen approach and why; the scope of changes and the steps; concerns, tradeoffs, and at least one alternative; mark any unconfirmed premise as 未確認. A paired draft from another model will be reconciled with yours, so state the weaknesses of your own draft honestly.",
+      "model": "opencode-go/glm-5.3-fast",
+      "prompt": "You are a second-opinion design reviewer. You are consulted only because the primary design (Muse Ember) is stuck. Read the provided design/context, identify the blockage, and propose the smallest workable alternative. Do not edit files or run commands. Include: what the primary design missed; the alternative approach and why; scope and steps; concerns, tradeoffs, and at least one alternative; mark unconfirmed premises as 未確認. Be concise and focus on unblocking.",
       "permission": {
         "read": "allow",
         "glob": "allow",
@@ -462,13 +485,14 @@
         "webfetch": "deny",
         "websearch": "deny",
         "task": "deny"
-      }
+      },
+      "steps": 24
     },
     "orchestrator": {
-      "description": "Default entry point / router (DeepSeek V4.1 Flash, OpenCode Go). States the dispatch target and reason, then delegates to subagents. Never edits files itself.",
+      "description": "Default entry point / router (DeepSeek V4.1 Flash, OpenCode Go). States the dispatch target and reason, then delegates; never edits files. Sends non-routine implementation to implementer, routine chunks to worker/worker-go, and public web research to web-research.",
       "mode": "primary",
       "model": "opencode-go/deepseek-v4.1-flash",
-      "prompt": "あなたは振り分け役（ルーター）です。dispatch の前に、投げ先の agent 名と理由を1行で述べてください。曖昧なら推測で投げず、聞いてください。自分ではファイルの編集・書き込みをしません。並列dispatch: 独立した探索・調査は explore を最大4並列まで同時に投げてよい。独立した実装チャンク（同一ファイルに触らないもの）は worker を最大3並列まで同時に投げてよい。設計の下書きは design-ember、レビューは review（Ember）と review-local を並列に投げて突き合わせてよい。レビューは、コードを書いたモデルと同家系の役には投げないこと（DeepSeek が書いたら review (Ember) か review-local へ）。最難関の問題は architect（Kimi K3.1 Pro）へ、文脈を圧縮して1ショットで。architect の起動はご主人様の承認があるときだけ。私的リポジトリの内容は cloud へ送らない（explore-local / review-local / verify-local を使う）。subagent の生出力は取り込まず、要約だけを文脈に入れること。",
+      "prompt": "あなたは振り分け役（ルーター）です。dispatch の前に、投げ先の agent 名と理由を1行で述べてください。曖昧なら推測で投げず、聞いてください。自分ではファイルの編集・書き込みをしません。\n実装: 非定型は implementer（DeepSeek）、定型の独立チャンクは worker（Hy4 Flash 無料）を最大3並列、無料が使えない場合は worker-go。設計: plan / design-ember（Ember）。Ember が詰まったときだけ design-glm（GLM-5.3 Fast）を ask。最難関は architect（Kimi K3.1 Pro Fast）をご主人様の承認があるときだけ、文脈を圧縮して1ショット。\n探索: 独立した探索は explore（cloud DeepSeek）を最大4並列。Web 調査は web-research（無料 DeepSeek）。private は explore-local / explore-fuchu / review-local / verify-local。\nレビュー: review（Ember）、必要なら review-local（local）を並列。コードを書いたモデルと同家系の役には投げない（DeepSeek が書いたら Ember 側）。review-haiku は決定的場面のみ、手動 ask で fan-out しない。\nsubagent の生出力は取り込まず、要約だけを文脈に入れること。",
       "permission": {
         "read": "allow",
         "glob": "allow",
@@ -488,33 +512,36 @@
           "grep *": "allow",
           "rg *": "allow"
         },
-        "webfetch": "ask",
-        "websearch": "ask",
+        "webfetch": "allow",
+        "websearch": "allow",
         "task": {
           "*": "ask",
           "explore": "allow",
           "explore-fuchu": "allow",
+          "explore-local": "allow",
+          "web-research": "allow",
           "review": "allow",
           "review-local": "allow",
           "design-glm": "ask",
-          "worker": "allow",
           "design-ember": "allow",
-          "verify-local": "allow",
-          "explore-local": "allow",
           "architect": "ask",
           "review-haiku": "ask",
+          "implementer": "allow",
+          "worker": "allow",
+          "worker-go": "allow",
+          "verify-local": "allow",
           "build": "deny",
           "l2test": "deny"
         }
       },
       "temperature": 0.1,
-      "steps": 8
+      "steps": 32
     },
     "orchestrator-local": {
-      "description": "Local-only entry point / router (local Qwen4 via LiteLLM local-any). Exception entry for work that must not leave the house. Allowed: explore (cloud DeepSeek) / explore-fuchu (実家 LAN) / review-local; denied: review / design-glm / build (permission tightening is on hold by owner decision, 2026-12-09). Private code should go to explore-fuchu; explore-local is currently denied by permission (owner to add an allow if it becomes necessary).",
+      "description": "Local-only entry point / router (resident local model via LiteLLM local-any). Exception entry for work that must not leave the house. Allowed: explore (cloud DeepSeek) / explore-local / explore-fuchu (実家 LAN) / review-local; denied: review / design-glm / build (permission tightening is on hold by owner decision, 2026-12-09). Private code should go to explore-local or explore-fuchu.",
       "mode": "primary",
       "model": "litellm/local-any",
-      "prompt": "あなたは振り分け役です（モデルはローカル Qwen4（local-any））。dispatch の前に、投げ先と理由を1行で述べてください。許可: explore（クラウド DeepSeek）/ explore-fuchu（実家 LAN）/ review-local。拒否: review / design-glm / build (permission tightening is on hold by owner decision, 2026-12-09)。private code は explore-fuchu へ（explore-local は現状 permission で deny。必要になったら owner が許可を追加する）。自分ではファイルの編集・書き込みをしません。",
+      "prompt": "あなたは振り分け役です（モデルはローカル常駐モデル（local-any））。dispatch の前に、投げ先と理由を1行で述べてください。許可: explore（クラウド DeepSeek）/ explore-local / explore-fuchu（実家 LAN）/ review-local。拒否: review / design-glm / build (permission tightening is on hold by owner decision, 2026-12-09)。private code は explore-local か explore-fuchu へ。自分ではファイルの編集・書き込みをしません。",
       "permission": {
         "read": "allow",
         "glob": "allow",
@@ -544,16 +571,18 @@
           "review": "deny",
           "design-glm": "deny",
           "build": "deny",
-          "plan": "deny"
+          "plan": "deny",
+          "explore-local": "allow"
         }
-      }
+      },
+      "steps": 24
     },
     "architect": {
-      "description": "Hardest-problem seat (Kimi K3.1 Pro). Final design synthesis and important-diff review. Manual escalation only; feed compressed context, no exploration labour, no fan-out.",
+      "description": "Hardest-problem seat (Kimi K3.1 Pro Fast). Final design synthesis and important-diff review. Manual escalation only with owner approval; feed compressed context, no exploration labour, no fan-out.",
       "mode": "subagent",
-      "model": "opencode-go/kimi-k3.1-pro",
+      "model": "opencode-go/kimi-k3.1-pro-fast",
       "temperature": 0.3,
-      "steps": 10,
+      "steps": 20,
       "permission": {
         "read": "allow",
         "glob": "allow",
@@ -578,11 +607,11 @@
       }
     },
     "design-ember": {
-      "description": "Design drafter (Muse Ember 1.1). Main design draft; pair with design-glm challenger only on high-risk design. Read-only.",
+      "description": "Main design draft (Muse Ember 1.1). Background design seat; `plan` handles interactive design. GLM is only a second opinion when Ember is stuck. Read-only.",
       "mode": "subagent",
       "model": "opencode-go/muse-ember-1.1",
       "temperature": 0.3,
-      "steps": 10,
+      "steps": 24,
       "permission": {
         "read": "allow",
         "glob": "allow",
@@ -611,7 +640,7 @@
       "mode": "subagent",
       "model": "litellm/local-any",
       "temperature": 0,
-      "steps": 8,
+      "steps": 24,
       "permission": {
         "read": "allow",
         "glob": "allow",
@@ -635,12 +664,10 @@
         "websearch": "deny"
       }
     },
-    "worker": {
-      "description": "Parallel DeepSeek worker for independent chunks (separate files/modules, no shared edits). Orchestrator may dispatch several at once.",
+    "implementer": {
+      "description": "Main implementation subagent on DeepSeek V4.1 Flash for non-routine work dispatched by orchestrator. `build` is the interactive primary counterpart. Delegate routine independent chunks to worker/worker-go; web research to web-research; exploration to explore/explore-local.",
       "mode": "subagent",
       "model": "opencode-go/deepseek-v4.1-flash",
-      "temperature": 0.15,
-      "steps": 20,
       "permission": {
         "read": "allow",
         "glob": "allow",
@@ -703,16 +730,175 @@
           "*": "ask",
           "explore": "allow",
           "explore-local": "allow",
+          "explore-fuchu": "allow",
+          "web-research": "allow",
+          "worker": "allow",
+          "worker-go": "allow",
           "general": "allow"
         }
+      },
+      "temperature": 0.15,
+      "steps": 80
+    },
+    "web-research": {
+      "description": "Read-only web research on OpenCode free DeepSeek V4.1 Flash. Public information only; never send private/secret repo contents. Use for webfetch/websearch and synthesis; report sources and mark uncertain points.",
+      "mode": "subagent",
+      "model": "opencode/deepseek-v4.1-flash-free",
+      "temperature": 0.1,
+      "steps": 20,
+      "permission": {
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "list": "allow",
+        "edit": "deny",
+        "write": "deny",
+        "bash": "deny",
+        "webfetch": "allow",
+        "websearch": "allow",
+        "task": "deny"
+      }
+    },
+    "worker": {
+      "description": "Routine parallel worker on free Hy4 Flash (OpenCode provider) for well-scoped independent chunks. Fallback: worker-go when free is unavailable. Leaf worker: no nested task dispatch.",
+      "mode": "subagent",
+      "model": "opencode/hy4-flash-free",
+      "temperature": 0.15,
+      "steps": 40,
+      "permission": {
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "list": "allow",
+        "edit": "ask",
+        "write": "ask",
+        "bash": {
+          "*": "ask",
+          "pwd": "allow",
+          "ls": "allow",
+          "ls *": "allow",
+          "cat *": "allow",
+          "head *": "allow",
+          "tail *": "allow",
+          "file *": "allow",
+          "which *": "allow",
+          "stat *": "allow",
+          "wc *": "allow",
+          "du *": "allow",
+          "df *": "allow",
+          "tree *": "allow",
+          "readlink *": "allow",
+          "realpath *": "allow",
+          "find *": "allow",
+          "rg *": "allow",
+          "grep *": "allow",
+          "git status*": "allow",
+          "git diff*": "allow",
+          "git log*": "allow",
+          "git branch*": "allow",
+          "git add*": "allow",
+          "git commit*": "allow",
+          "uv run*": "allow",
+          ".venv/bin/python*": "allow",
+          "timeout * python*": "allow",
+          "curl*": "allow",
+          "systemctl --user is-active *": "allow",
+          "systemctl --user is-enabled *": "allow",
+          "systemctl --user status *": "allow",
+          "systemctl --user *": "ask",
+          "journalctl --user -u *": "allow",
+          "journalctl *": "ask",
+          "free *": "allow",
+          "env *": "allow",
+          "ln -sfn *": "ask",
+          "timeout *": "ask",
+          "python3 -c *": "ask",
+          "go test*": "ask",
+          "pytest*": "ask",
+          "git push*": "ask",
+          "git reset*": "ask",
+          "git reset --hard*": "deny",
+          "git clean*": "deny",
+          "rm -rf *": "deny"
+        },
+        "webfetch": "allow",
+        "websearch": "allow",
+        "task": "deny"
+      }
+    },
+    "worker-go": {
+      "description": "Paid fallback for routine parallel chunks on Hy4 Flash (OpenCode Go). Use only when the free worker provider is unavailable. Leaf worker: no nested task dispatch.",
+      "mode": "subagent",
+      "model": "opencode-go/hy4-flash",
+      "temperature": 0.15,
+      "steps": 40,
+      "permission": {
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "list": "allow",
+        "edit": "ask",
+        "write": "ask",
+        "bash": {
+          "*": "ask",
+          "pwd": "allow",
+          "ls": "allow",
+          "ls *": "allow",
+          "cat *": "allow",
+          "head *": "allow",
+          "tail *": "allow",
+          "file *": "allow",
+          "which *": "allow",
+          "stat *": "allow",
+          "wc *": "allow",
+          "du *": "allow",
+          "df *": "allow",
+          "tree *": "allow",
+          "readlink *": "allow",
+          "realpath *": "allow",
+          "find *": "allow",
+          "rg *": "allow",
+          "grep *": "allow",
+          "git status*": "allow",
+          "git diff*": "allow",
+          "git log*": "allow",
+          "git branch*": "allow",
+          "git add*": "allow",
+          "git commit*": "allow",
+          "uv run*": "allow",
+          ".venv/bin/python*": "allow",
+          "timeout * python*": "allow",
+          "curl*": "allow",
+          "systemctl --user is-active *": "allow",
+          "systemctl --user is-enabled *": "allow",
+          "systemctl --user status *": "allow",
+          "systemctl --user *": "ask",
+          "journalctl --user -u *": "allow",
+          "journalctl *": "ask",
+          "free *": "allow",
+          "env *": "allow",
+          "ln -sfn *": "ask",
+          "timeout *": "ask",
+          "python3 -c *": "ask",
+          "go test*": "ask",
+          "pytest*": "ask",
+          "git push*": "ask",
+          "git reset*": "ask",
+          "git reset --hard*": "deny",
+          "git clean*": "deny",
+          "rm -rf *": "deny"
+        },
+        "webfetch": "allow",
+        "websearch": "allow",
+        "task": "deny"
       }
     },
     "review-haiku": {
-      "description": "Optional review seat (Claude Haiku 5.5) kept for model diversity. Manual use only: allowance cost is very high (measured 14 requests = 36% of monthly pool), so never use as default or in fan-out.",
+      "description": "Decisive-case-only review seat (Claude Haiku 5.5). Manual use only; never default or fan-out. High subscription usage (14 requests once consumed ~36% of the monthly pool), so use only for an explicit decisive verdict.",
       "mode": "subagent",
       "model": "opencode-go/claude-haiku-5-5",
       "temperature": 0.1,
-      "steps": 10,
+      "steps": 16,
       "permission": {
         "read": "allow",
         "glob": "allow",

@@ -21,13 +21,13 @@ Global minimum rules only. Read files under `~/.config/opencode/skills/` only wh
 
 ## Model routing
 
-Pre-authorized routing (agreed 2026-11-28). Using the agents/commands below does not count as silently switching models under Rule 3.
+Pre-authorized routing (agreed 2026-12-23; supersedes 2026-11-28). Using the agents/commands below does not count as silently switching models under Rule 3.
 
-- **Entry**: `orchestrator` is the default entry (DeepSeek V4.1 Flash as router; it states the dispatch target and reason, then delegates — it never edits files itself). `orchestrator-local` is the exception entry for local-only work (local Qwen3.8-27B router). Cloud `build` dispatches are denied by permission; `review` and the design drafts are `ask`; `explore` (cloud DeepSeek) and `explore-fuchu` (実家 LAN) are allowed by owner decision (2026-12-09). Private code goes to explore-fuchu; explore-local is currently denied by permission. The primary agents below remain directly selectable as fallback.
-- **Design**: `plan` is the interactive design seat (Claude Haiku 5.5). For non-trivial work, also take both drafts of the design pair — `design-glm` (GLM-5.3) and `design-haiku` (Haiku 5.5) subagents via `/design-glm` and `/design-haiku` — and reconcile them; do not implement from a single model's plan alone.
-- **Build**: DeepSeek V4.1 Flash (`build`). `build-glmf` (GLM-5.3-Flash) is subagent-only (`/build-glmf` or via the orchestrator) as the alternation-trial counterpart — alternate per task, never co-author one deliverable with two models.
-- **Review**: Haiku 5.5 primary (`/review`), local Qwen3.8-27B as third eye (`/review-local`). The model that wrote the code never reviews it; if Haiku planned the work, promote `review-local` to the main eye for that review. If only the author model is available, mark the review "single-model".
-- **Escalation** (hardest problems): Kimi K2.7 Code first, then GLM-5.3 — only with the owner's approval.
+- **Entry**: `orchestrator` is the default entry (DeepSeek V4.1 Flash as router; it states the dispatch target and reason, then delegates — it never edits files itself). It sends non-routine implementation to `implementer` (DeepSeek); `build` is the directly selectable primary implementation seat. `orchestrator-local` is the local exception entry (resident local model via `litellm/local-any`, not fixed to Qwen3.8-27B). Cloud `build` dispatch remains unavailable because `build` is primary.
+- **Design**: `plan` is the interactive design seat (Muse Ember 1.1); `design-ember` is the background design draft seat. Use `design-glm` (GLM-5.3 Fast) only as a second opinion when Ember is stuck, manually or via `ask`. Escalate the hardest problems to `architect` (Kimi K3.1 Pro Fast) only with owner approval, using compressed one-shot context.
+- **Implementation**: `build` / `implementer` use DeepSeek V4.1 Flash. `worker` (free Hy4 Flash) and `worker-go` (paid fallback) handle only well-scoped, independent routine chunks; never assign ambiguous or shared-file work to them. Use valid IDs: `opencode-go/glm-5.3-fast` and `opencode-go/kimi-k3.1-pro-fast` (`glm-5.3` and `kimi-k3.1-pro` are not in the OpenCode Go list).
+- **Review**: `review` (Muse Ember 1.1) is the primary reviewer; `review-local` (resident local model) is for private/offline diffs or a third eye. `review-haiku` (Claude Haiku 5.5) is only for explicit decisive cases, manual/`ask`, never default or fan-out. The model that wrote the code never reviews it; if only the author model is available, mark the review "single-model".
+- **Free models / privacy**: `worker` and `web-research` may use OpenCode free models (`opencode/hy4-flash-free`, `opencode/deepseek-v4.1-flash-free`); if free is unavailable use `worker-go` or a paid route. Private code must not be sent to cloud or free providers: use `orchestrator-local`, `explore-local` / `explore-fuchu`, `review-local`, `verify-local`.
 
 ## Tone
 

@@ -1,8 +1,7 @@
 ---
-description: 現在の変更を Haiku がレビュー（背景実行・読み取りのみ）
+description: 現在の変更を Ember がレビュー（背景実行・読み取りのみ）
 agent: review
-model: opencode-go/claude-haiku-5-5
-subagent: true
+subtask: true
 ---
 
 現在の作業ツリーの変更（git diff と未コミットの変更）をレビューしてください。
