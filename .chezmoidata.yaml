@@ -190,6 +190,20 @@ machines:
           mode preferred
         }
       }
+  surface-go:
+    role: laptop
+    waybar_profile: light
+    pkg_lists: [core]
+    display_outputs:
+      - { name: "eDP-1", mode: "1800x1200@60Hz", scale: "1.25" }
+    sway_extra: |
+      workspace 1 output eDP-1
+    kanshi_profiles: |
+      profile solo-edp {
+        output eDP-1 {
+          mode 1800x1200
+        }
+      }
   # laptop-light:   # future lightweight laptop example
   #   role: laptop
   #   waybar_profile: light
