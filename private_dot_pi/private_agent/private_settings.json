@@ -1,7 +1,7 @@
 {
   "$schema": "https://pi.dev/schemas/settings.schema.json",
   "defaultProvider": "litellm",
-  "defaultModel": "rx7900-qwen38",
+  "defaultModel": "rx7900-qwen4",
   "defaultThinkingLevel": "off",
   "defaultTools": [
     "read",
@@ -20,5 +20,5 @@
     "enabled": true
   },
   "enableInstallTelemetry": false,
-  "lastChangelogVersion": "1.4.0"
+  "lastChangelogVersion": "1.11.0"
 }

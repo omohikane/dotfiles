@@ -28,44 +28,56 @@
       "apiKey": "$LITELLM_MASTER_KEY",
       "models": [
         {
-          "id": "rx7900-qwen38",
-          "name": "Qwen3.8-27B 公式 (主力・IQ4_XS)",
-          "contextWindow": 131072,
-          "maxTokens": 16384
-        },
-        {
-          "id": "rx7900-qwen38-draft",
-          "name": "Qwen3.8-27B 高速 (draft 付き)",
+          "id": "rx7900-qwen4-langfix",
+          "name": "Qwen4 + LangFix LoRA (日常席・production)",
           "contextWindow": 65536,
           "maxTokens": 16384
         },
         {
-          "id": "rx7900-mero",
-          "name": "G4-Mero 26B-A4B (会話)",
-          "contextWindow": 131072,
+          "id": "rx7900-qwen4",
+          "name": "Qwen4 通常 IQ4_XS MTP 64K",
+          "contextWindow": 65536,
+          "maxTokens": 16384
+        },
+        {
+          "id": "rx7900-qwen4-unbound",
+          "name": "Qwen4 Unbound IQ4_XS (無検閲)",
+          "contextWindow": 65536,
+          "maxTokens": 16384
+        },
+        {
+          "id": "rx7900-glimmer-gsq",
+          "name": "Glimmer 1.5 GSQ-RCO IQ3_S (通常)",
+          "contextWindow": 65536,
+          "maxTokens": 8192
+        },
+        {
+          "id": "rx7900-glimmer-uncensored",
+          "name": "Glimmer 1.5 GSQ-RCO Uncensored IQ3_S (無検閲)",
+          "contextWindow": 65536,
           "maxTokens": 8192
         },
         {
           "id": "rx7900-g4-meromero",
-          "name": "G4-Mero 26B-A4B (無検閲・rx7900-mero エイリアス)",
+          "name": "G4-MeroMero 26B-A4B Heretic2 IQ4_NL (無検閲)",
           "contextWindow": 131072,
           "maxTokens": 8192
         },
         {
-          "id": "rx7900-glimmer-gsq",
-          "name": "Muse-Glimmer-1.5-30B GSQ-RCO IQ3_S (会話)",
+          "id": "rx7900-nemochonk-uncensored",
+          "name": "NemoChonk Nano 95B-A7B Uncensored (Strata 手動 :18081)",
+          "contextWindow": 65536,
+          "maxTokens": 8192
+        },
+        {
+          "id": "rx7900-nemochonk-compact",
+          "name": "NemoChonk Compact (旧名互換・Strata 手動 :18081)",
           "contextWindow": 65536,
           "maxTokens": 8192
         },
         {
           "id": "rx7900-flash-next",
-          "name": "Strata Qwen3.8-Flash-Next (保険・手動 :8080)",
-          "contextWindow": 131072,
-          "maxTokens": 8192
-        },
-        {
-          "id": "rx7900-orca-unc",
-          "name": "Orca Uncensored 27B (creative)",
+          "name": "Flash-Next (Strata 手動 :8080)",
           "contextWindow": 131072,
           "maxTokens": 8192
         },
@@ -76,32 +88,8 @@
           "maxTokens": 8192
         },
         {
-          "id": "local-strata-flash",
-          "name": "Strata 公式 Flash-Next (128K)",
-          "contextWindow": 131072,
-          "maxTokens": 8192
-        },
-        {
-          "id": "rx7900-qwen38-xhigh",
-          "name": "Qwen3.8-27B 長考 (xhigh)",
-          "contextWindow": 65536,
-          "maxTokens": 8192
-        },
-        {
-          "id": "rx7900-qw-base",
-          "name": "Qwen3.6 35B ベース (予備)",
-          "contextWindow": 65536,
-          "maxTokens": 8192
-        },
-        {
           "id": "qwen35-9b",
-          "name": "Fuchu Qwen3.5-9B",
-          "contextWindow": 32768,
-          "maxTokens": 4096
-        },
-        {
-          "id": "x13-local",
-          "name": "X13 Qwen3 Small",
+          "name": "Fuchu Qwen3.5-9B (32K)",
           "contextWindow": 32768,
           "maxTokens": 4096
         },
@@ -120,18 +108,6 @@
         {
           "id": "deepseek-v4.1-pro",
           "name": "DeepSeek Strong",
-          "contextWindow": 128000,
-          "maxTokens": 16384
-        },
-        {
-          "id": "cloud-or-kimi-code",
-          "name": "OpenRouter Kimi Code",
-          "contextWindow": 128000,
-          "maxTokens": 16384
-        },
-        {
-          "id": "cloud-or-glm-strong",
-          "name": "OpenRouter GLM Strong",
           "contextWindow": 128000,
           "maxTokens": 16384
         }

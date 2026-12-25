@@ -22,27 +22,16 @@ class LlamaModelSwitcher(CustomLogger):
     llama-server@active.serviceを再起動する。
     """
 
-    # LiteLLM上のモデル名 -> envファイル名
-    # 2026-10-25: RX7900 の現行 alias に更新（旧 rx6800-* は残す）
+    # LiteLLM上のモデル名 -> envファイル名（2026-12-25 active seats のみ）
     MODEL_MAP = {
-        # --- 旧名（互換のため残す）---
-        "rx6800-mero": "g4-meromero.env",
-        "rx6800-qwen38": "qwen38-27b.env",
-        # --- 現行 ---
-        "rx7900-qwen38": "qwen38-27b.env",
-        "rx7900-mero": "g4-meromero.env",
-        "rx7900-g4-meromero": "g4-meromero.env",
-        "rx7900-glimmer-gsq": "glimmer-15-gsq-rco-iq3_s.env",
-        "rx7900-qwen4": "qwen4-35b-a3b.env",
-        "rx7900-qwen4-c32k-q8": "qwen4-35b-a3b-c32k.env",
-        "rx7900-qwen4-c64k-q8": "qwen4-35b-a3b-c64k.env",
-        "rx7900-qwen4-c128k-q8": "qwen4-35b-a3b-c128k.env",
-        "rx7900-qwen4-c128k-q4": "qwen4-35b-a3b-c128k-q4.env",
-        "rx7900-qwen4-unbound": "qwen4-unbound.env",
-        "rx7900-qwen4-cyber-lora": "qwen4-cyber-lora.env",
         "rx7900-qwen4-langfix": "qwen4-langfix.env",
-        # local-strata-flash は別サービス（:8080）なので対象外。
-        # 切り替えるには llama 停止 + strata-on が必要で、ここでは扱わない。
+        "rx7900-qwen4": "qwen4-35b-a3b.env",
+        "rx7900-qwen4-unbound": "qwen4-unbound.env",
+        "rx7900-glimmer-gsq": "glimmer-15-gsq-rco-iq3_s.env",
+        "rx7900-glimmer-uncensored": "glimmer-15-gsq-rco-uncensored-iq3_s.env",
+        "rx7900-g4-meromero": "g4-meromero.env",
+        # 退役モデルの env は残置するが、active 一覧・MODEL_MAP からは外す。
+        # local-any / rx7900-nemochonk-* / rx7900-flash-next は manual/別サービスなので対象外。
     }
 
     def __init__(self) -> None:
