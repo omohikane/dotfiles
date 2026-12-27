@@ -195,7 +195,7 @@ machines:
     waybar_profile: light
     swayosd: true
     sway_tablet: true
-    pkg_lists: [core]
+    pkg_lists: [core, surface-go]
     display_outputs:
       - { name: "eDP-1", mode: "1800x1200@60Hz", scale: "1.25" }
     sway_extra: |

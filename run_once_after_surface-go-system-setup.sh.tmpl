@@ -1,0 +1,291 @@
+{{- $machine := index . "machine" | default "" -}}
+{{- if eq $machine "surface-go" -}}
+#!/usr/bin/env bash
+set -euo pipefail
+
+ENV_FILE=/etc/environment
+ENV_LINES=(
+    'GTK_IM_MODULE=fcitx'
+    'QT_IM_MODULE=fcitx'
+    'XMODIFIERS=@im=fcitx'
+    'SDL_IM_MODULE=fcitx'
+)
+
+LOGIND_FILE=/etc/systemd/logind.conf.d/50-sway-power-key.conf
+LOGIND_CONTENT='[Login]
+HandlePowerKey=ignore'
+
+UDEV_FILE=/etc/udev/rules.d/65-sway-touch-gestures.rules
+UDEV_LEGACY=/etc/udev/rules.d/99-sway-touch-gestures.rules
+UDEV_CONTENT='SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_TOUCHSCREEN}=="1", ATTRS{name}=="ELAN9038:00 04F3:261A", TAG+="uaccess"'
+
+PLASMALOGIN_FILE=/etc/plasmalogin.conf.d/virtualkbd.conf
+PLASMALOGIN_CONTENT='[OnScreenKeyboard]
+Enable=true'
+
+SSHD_FILE=/etc/ssh/sshd_config.d/10-key-only.conf
+SSHD_CONTENT='PasswordAuthentication no
+KbdInteractiveAuthentication no'
+
+MODPROBE_FILE=/etc/modprobe.d/v4l2loopback.conf
+MODPROBE_CONTENT='options v4l2loopback devices=1 video_nr=20 card_label=Surface_IR exclusive_caps=1'
+
+HOWDY_FILE=/etc/howdy/config.ini
+HOWDY_PATCHES=(
+    's|^[[:space:]]*detection_notice[[:space:]]*=.*|detection_notice = true|'
+    's|^[[:space:]]*timeout_notice[[:space:]]*=.*|timeout_notice = true|'
+    's|^[[:space:]]*no_confirmation[[:space:]]*=.*|no_confirmation = false|'
+    's|^[[:space:]]*abort_if_ssh[[:space:]]*=.*|abort_if_ssh = true|'
+    's|^[[:space:]]*abort_if_lid_closed[[:space:]]*=.*|abort_if_lid_closed = true|'
+    's|^[[:space:]]*use_cnn[[:space:]]*=.*|use_cnn = false|'
+    's|^[[:space:]]*disabled[[:space:]]*=.*|disabled = false|'
+    's|^[[:space:]]*certainty[[:space:]]*=.*|certainty = 4.0|'
+    's|^[[:space:]]*timeout[[:space:]]*=.*|timeout = 8|'
+    's|^[[:space:]]*device_path[[:space:]]*=.*|device_path = /dev/video20|'
+    's|^[[:space:]]*max_height[[:space:]]*=.*|max_height = 240|'
+    's|^[[:space:]]*dark_threshold[[:space:]]*=.*|dark_threshold = 95|'
+)
+
+TS=$(date +%Y%m%d-%H%M%S)
+
+if [ "$(id -u)" -eq 0 ]; then
+    echo "ERROR: run as your normal user (sudo is invoked internally)" >&2
+    exit 1
+fi
+TARGET_USER="$(id -un)"
+RELOGIN_NEEDED=0
+
+file_needs_change() {
+    local path="$1" content="$2"
+    [ -f "$path" ] || return 0
+    printf '%s\n' "$content" | cmp -s - "$path" && return 1 || return 0
+}
+
+environment_needs_change() {
+    [ -f "$ENV_FILE" ] || return 0
+    local line
+    for line in "${ENV_LINES[@]}"; do
+        if ! grep -qxF -- "$line" "$ENV_FILE" 2>/dev/null; then
+            return 0
+        fi
+    done
+    return 1
+}
+
+bluetooth_needs_change() {
+    local f=/etc/bluetooth/main.conf
+    [ -f "$f" ] || return 1
+    awk '
+        BEGIN { policy=0; ok=0 }
+        /^\[Policy\][[:space:]]*$/ { policy=1; next }
+        /^\[/ { policy=0 }
+        policy && /^AutoEnable=true[[:space:]]*$/ { ok=1 }
+        END { exit(ok ? 1 : 0) }
+    ' "$f"
+}
+
+howdy_needs_change() {
+    [ -f "$HOWDY_FILE" ] || return 1
+    local tmp
+    tmp=$(mktemp)
+    cp "$HOWDY_FILE" "$tmp" 2>/dev/null || { rm -f "$tmp"; return 1; }
+    local expr
+    for expr in "${HOWDY_PATCHES[@]}"; do
+        sed -i -E "$expr" "$tmp"
+    done
+    if cmp -s "$HOWDY_FILE" "$tmp"; then
+        rm -f "$tmp"
+        return 1
+    fi
+    rm -f "$tmp"
+    return 0
+}
+
+user_needs_video_group() {
+    if id -nG "$TARGET_USER" 2>/dev/null | tr ' ' '\n' | grep -qx 'video'; then
+        return 1
+    fi
+    return 0
+}
+
+echo '=== surface-go system setup (idempotent) ==='
+
+CHANGES=()
+if environment_needs_change; then CHANGES+=("/etc/environment: append fcitx5 lines"); fi
+if file_needs_change "$LOGIND_FILE" "$LOGIND_CONTENT"; then CHANGES+=("logind drop-in: $LOGIND_FILE"); fi
+if [ -e "$UDEV_LEGACY" ] || file_needs_change "$UDEV_FILE" "$UDEV_CONTENT"; then CHANGES+=("udev rule: $UDEV_FILE (remove legacy $UDEV_LEGACY if present)"); fi
+if file_needs_change "$PLASMALOGIN_FILE" "$PLASMALOGIN_CONTENT"; then CHANGES+=("plasmalogin virtualkbd: $PLASMALOGIN_FILE"); fi
+if [ -f /etc/bluetooth/main.conf ] && bluetooth_needs_change; then CHANGES+=("bluetooth AutoEnable=true in /etc/bluetooth/main.conf"); fi
+if file_needs_change "$SSHD_FILE" "$SSHD_CONTENT"; then CHANGES+=("sshd key-only: $SSHD_FILE"); fi
+if file_needs_change "$MODPROBE_FILE" "$MODPROBE_CONTENT"; then CHANGES+=("modprobe: $MODPROBE_FILE"); fi
+if user_needs_video_group; then CHANGES+=("add $TARGET_USER to video group"); fi
+if [ -f "$HOWDY_FILE" ] && howdy_needs_change; then CHANGES+=("howdy config values: $HOWDY_FILE"); fi
+
+if [ ! -f "$HOWDY_FILE" ]; then
+    echo "INFO: $HOWDY_FILE not found; skipping howdy values (install howdy, then re-run)"
+fi
+
+if [ "${#CHANGES[@]}" -eq 0 ]; then
+    echo 'already configured; no changes needed'
+    exit 0
+fi
+
+echo 'Planned changes:'
+for c in "${CHANGES[@]}"; do
+    echo "  - $c"
+done
+
+echo '=== sudo auth (terminal) ==='
+sudo -v || { echo 'ERROR: sudo authentication failed' >&2; exit 1; }
+
+backup_file() {
+    local path="$1"
+    [ -e "$path" ] || return 0
+    sudo -n cp -a "$path" "${path}.bak-surface-go-${TS}"
+}
+
+install_file() {
+    local path="$1" content="$2" mode="${3:-644}"
+    local dir
+    dir=$(dirname "$path")
+    sudo -n install -d -o root -g root -m 755 "$dir"
+    if [ -f "$path" ]; then
+        backup_file "$path"
+    fi
+    local tmp
+    tmp=$(mktemp)
+    printf '%s\n' "$content" > "$tmp"
+    sudo -n install -o root -g root -m "$mode" "$tmp" "$path"
+    rm -f "$tmp"
+}
+
+if environment_needs_change; then
+    echo '-> /etc/environment: append fcitx5 lines'
+    if [ -f "$ENV_FILE" ]; then
+        backup_file "$ENV_FILE"
+    fi
+    tmp=$(mktemp)
+    if sudo -n cat "$ENV_FILE" > "$tmp" 2>/dev/null; then
+        :
+    else
+        : > "$tmp"
+    fi
+    if [ -s "$tmp" ] && [ "$(tail -c 1 "$tmp" | wc -l)" -eq 0 ]; then
+        printf '\n' >> "$tmp"
+    fi
+    for line in "${ENV_LINES[@]}"; do
+        grep -qxF -- "$line" "$tmp" || printf '%s\n' "$line" >> "$tmp"
+    done
+    sudo -n install -o root -g root -m 644 "$tmp" "$ENV_FILE"
+    rm -f "$tmp"
+fi
+
+if file_needs_change "$LOGIND_FILE" "$LOGIND_CONTENT"; then
+    echo '-> logind drop-in'
+    install_file "$LOGIND_FILE" "$LOGIND_CONTENT" 644
+    sudo -n systemctl reload systemd-logind.service || echo 'WARN: logind reload failed; reboot may be required'
+fi
+
+if [ -e "$UDEV_LEGACY" ] || file_needs_change "$UDEV_FILE" "$UDEV_CONTENT"; then
+    echo '-> udev rule'
+    if [ -e "$UDEV_LEGACY" ]; then
+        echo "   remove legacy rule: $UDEV_LEGACY"
+        backup_file "$UDEV_LEGACY"
+        sudo -n rm -f "$UDEV_LEGACY"
+    fi
+    if file_needs_change "$UDEV_FILE" "$UDEV_CONTENT"; then
+        install_file "$UDEV_FILE" "$UDEV_CONTENT" 644
+    fi
+    sudo -n udevadm control --reload-rules
+    sudo -n udevadm trigger --action=add --subsystem-match=input --sysname-match='event*'
+fi
+
+if file_needs_change "$PLASMALOGIN_FILE" "$PLASMALOGIN_CONTENT"; then
+    echo '-> plasmalogin virtualkbd'
+    install_file "$PLASMALOGIN_FILE" "$PLASMALOGIN_CONTENT" 644
+    echo '   NOTE: takes effect on next greeter start'
+fi
+
+if [ -f /etc/bluetooth/main.conf ] && bluetooth_needs_change; then
+    echo '-> bluetooth AutoEnable=true'
+    backup_file /etc/bluetooth/main.conf
+    tmp=$(mktemp)
+    awk '
+        BEGIN { policy=0; done=0 }
+        /^\[Policy\][[:space:]]*$/ && !done {
+            print
+            print "AutoEnable=true"
+            policy=1
+            done=1
+            next
+        }
+        policy && /^AutoEnable=/ {
+            if (!done) {
+                print "AutoEnable=true"
+                done=1
+            }
+            next
+        }
+        /^\[/ { policy=0 }
+        { print }
+    ' /etc/bluetooth/main.conf > "$tmp"
+    if ! grep -q '^AutoEnable=true$' "$tmp"; then
+        printf '\n[Policy]\nAutoEnable=true\n' >> "$tmp"
+    fi
+    sudo -n install -o root -g root -m 644 "$tmp" /etc/bluetooth/main.conf
+    rm -f "$tmp"
+    echo '   NOTE: restart bluetoothd or reboot to apply AutoEnable'
+fi
+
+if file_needs_change "$SSHD_FILE" "$SSHD_CONTENT"; then
+    echo '-> sshd key-only drop-in'
+    install_file "$SSHD_FILE" "$SSHD_CONTENT" 644
+    if ! sudo -n /usr/bin/sshd -t; then
+        echo 'ERROR: sshd config test failed; restoring previous file' >&2
+        bak="${SSHD_FILE}.bak-surface-go-${TS}"
+        if [ -f "$bak" ]; then
+            sudo -n cp -a "$bak" "$SSHD_FILE"
+        else
+            sudo -n rm -f "$SSHD_FILE"
+        fi
+        exit 1
+    fi
+    if systemctl is-active --quiet sshd.service; then
+        sudo -n systemctl reload sshd.service || echo 'WARN: sshd reload failed'
+    fi
+fi
+
+if file_needs_change "$MODPROBE_FILE" "$MODPROBE_CONTENT"; then
+    echo '-> v4l2loopback modprobe options'
+    install_file "$MODPROBE_FILE" "$MODPROBE_CONTENT" 644
+    echo '   NOTE: takes effect on next module load/reboot'
+fi
+
+if user_needs_video_group; then
+    echo "-> add $TARGET_USER to video group"
+    backup_file /etc/group
+    backup_file /etc/gshadow
+    sudo -n usermod -aG video "$TARGET_USER"
+    RELOGIN_NEEDED=1
+fi
+
+if [ -f "$HOWDY_FILE" ] && howdy_needs_change; then
+    echo '-> howdy config values'
+    backup_file "$HOWDY_FILE"
+    tmp=$(mktemp)
+    sudo -n cat "$HOWDY_FILE" > "$tmp"
+    for expr in "${HOWDY_PATCHES[@]}"; do
+        sed -i -E "$expr" "$tmp"
+    done
+    sudo -n install -o root -g root -m 644 "$tmp" "$HOWDY_FILE"
+    rm -f "$tmp"
+fi
+
+echo '=== done ==='
+if [ "$RELOGIN_NEEDED" -eq 1 ]; then
+    echo 'NOTE: video group added; log out/in (restart Sway) to take effect'
+fi
+{{ else -}}
+#!/usr/bin/env bash
+exit 0
+{{ end -}}

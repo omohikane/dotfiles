@@ -1,0 +1,44 @@
+## Surface Go 1 (EndeavourOS/Arch + Plasma + Sway)
+## Prerequisites:
+##   - [linux-surface] custom repo in /etc/pacman.conf (see ~/.local/share/doc/surface-go/manual-setup.md)
+##   - AUR packages are installed with yay
+##   - howdy / python-dlib are intentionally NOT in this list (custom AVX-disabled build; see manual-setup.md)
+
+## Sway stack
+sway
+swaybg
+swaylock
+swayidle
+waybar
+swayosd
+wlsunset
+kanshi
+fuzzel
+wl-clipboard
+grim
+slurp
+
+## Surface Go hardware / sensors / camera
+brightnessctl
+iio-sensor-proxy
+v4l2loopback-dkms
+v4l2loopback-utils
+linux-surface
+linux-surface-headers
+wireless-regdb
+bluez
+bluez-utils
+
+## Desktop / CLI
+firefox
+opencode
+yay
+
+## KDE/Plasma integration used by Sway config
+polkit-kde-agent
+kwallet
+
+## AUR (installed via yay)
+# (AUR) lisgd
+# (AUR) wvkbd
+# (AUR) netbird-bin

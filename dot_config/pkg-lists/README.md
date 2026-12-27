@@ -58,6 +58,9 @@ package-name              ← 公式リポジトリ
 | `laptop` | tlp, acpi_call, brightnessctl | ✓ |
 | `fonts` | Cica, HackGen, Twemoji 等 (AUR) | |
 | `sway` | sway, waybar, grim, blueman 等 | |
+| `surface-go` | Surface Go 1 (Sway, sensors, v4l2loopback, AUR lisgd/wvkbd/netbird; linux-surface repo前提) | |
+
+> **Note:** `surface-go` は `[linux-surface]` カスタムリポジトリが前提（`~/.local/share/doc/surface-go/manual-setup.md` 参照）。`howdy` / `python-dlib` は AVX 無効の特別ビルドが必要なため pkglist には含めない（手動手順書参照）。
 
 `opt-in` のリストは `all` 指定時に含まれない。明示的な指定か `all+` が必要。
 

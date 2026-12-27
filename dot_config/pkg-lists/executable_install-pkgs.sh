@@ -133,7 +133,7 @@ interactive_menu() {
             mark=" ${C_YELLOW}(opt-in)${C_RESET}"
         fi
         printf "  ${C_CYAN}%2d${C_RESET}) %-16s [%s]%b\n" "$i" "$name" "$counts" "$mark" > /dev/tty
-        ((i++))
+        i=$((i + 1))
     done
 
     echo "" > /dev/tty
@@ -241,10 +241,10 @@ mode_diff() {
     log "${C_BOLD}=== 公式パッケージの差分 ===${C_RESET}"
     for pkg in "${all_official[@]}"; do
         if pacman -Qi "$pkg" &>/dev/null; then
-            ((installed_off++))
+            installed_off=$((installed_off + 1))
         else
             log "  ${C_RED}未インストール:${C_RESET} $pkg"
-            ((missing_off++))
+            missing_off=$((missing_off + 1))
         fi
     done
 
@@ -252,10 +252,10 @@ mode_diff() {
     log "${C_BOLD}=== AUR パッケージの差分 ===${C_RESET}"
     for pkg in "${all_aur[@]}"; do
         if pacman -Qi "$pkg" &>/dev/null; then
-            ((installed_aur++))
+            installed_aur=$((installed_aur + 1))
         else
             log "  ${C_RED}未インストール:${C_RESET} $pkg"
-            ((missing_aur++))
+            missing_aur=$((missing_aur + 1))
         fi
     done
 
