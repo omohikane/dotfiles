@@ -42,3 +42,4 @@ kwallet
 # (AUR) lisgd
 # (AUR) wvkbd
 # (AUR) netbird-bin
+# (AUR) pi-coding-agent-bin
