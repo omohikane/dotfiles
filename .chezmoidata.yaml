@@ -193,6 +193,8 @@ machines:
   surface-go:
     role: laptop
     waybar_profile: light
+    swayosd: true
+    sway_tablet: true
     pkg_lists: [core]
     display_outputs:
       - { name: "eDP-1", mode: "1800x1200@60Hz", scale: "1.25" }

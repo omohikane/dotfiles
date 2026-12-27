@@ -6,6 +6,7 @@
 {{- $hasBattery := index $rd "has_battery" | default false -}}
 {{- $hasBrightness := index $rd "has_brightness" | default false -}}
 {{- $waybarProfile := index $m "waybar_profile" | default (index $rd "waybar_profile" | default "full") -}}
+{{- $swayTablet := index $m "sway_tablet" | default false -}}
 {
   "layer": "top",
   "position": "top",
@@ -26,6 +27,9 @@
     "pulseaudio",
     "network",
     "bluetooth",
+{{- if $swayTablet }}
+    "custom/osk",
+{{- end }}
 {{- if $hasBattery }}
     "battery",
 {{- end }}
@@ -159,5 +163,9 @@
     "on-click": "swaync-client -t -sw",
     "on-click-right": "swaync-client -d -sw",
     "escape": true
-  }
+  }{{ if $swayTablet }},
+  "custom/osk": {
+    "format": "⌨",
+    "on-click": "~/.local/bin/sway-onboard-toggle.sh"
+  }{{ end }}
 }

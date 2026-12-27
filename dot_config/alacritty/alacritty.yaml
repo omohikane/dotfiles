@@ -1,8 +1,4 @@
 ---
-env:
-  GTK_IM_MODULE: ""
-  QT_IM_MODULE: ""
-  XMODIFIErS: ""
 
 # テーマカラーとテキストカラーを定義します
 colors:

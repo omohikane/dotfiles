@@ -7,6 +7,8 @@
 {{- $hasBrightness := index $rd "has_brightness" | default false -}}
 {{- $waybarProfile := index $m "waybar_profile" | default (index $rd "waybar_profile" | default "full") -}}
 {{- $swayExtra := index $m "sway_extra" | default "" -}}
+{{- $swayosd := index $m "swayosd" | default false -}}
+{{- $swayTablet := index $m "sway_tablet" | default false -}}
 {{ printf "\n" -}}
 # === Display: {{ $alias }} ({{ $role }}) ===
 {{ range index $m "display_outputs" | default list -}}
@@ -26,7 +28,35 @@ output {{ index . "name" }} {
 {{ end -}}
 {{- with $swayExtra }}{{ . }}{{ end -}}
 {{- if $hasBrightness }}
+{{- if $swayosd }}
+bindsym XF86MonBrightnessUp exec swayosd-client --brightness +5 --device intel_backlight
+bindsym XF86MonBrightnessDown exec swayosd-client --brightness -5 --device intel_backlight
+{{- else }}
 bindsym XF86MonBrightnessUp exec brightnessctl set +5%
 bindsym XF86MonBrightnessDown exec brightnessctl set 5%-
+{{- end }}
+{{ end }}
+{{- if $swayosd }}
+# SwayOSD server and audio bindings (surface-go only; override shared sway config)
+exec_always "pkill -x swayosd-server; exec swayosd-server"
+bindsym --locked --no-warn XF86AudioRaiseVolume exec swayosd-client --output-volume raise
+bindsym --locked --no-warn XF86AudioLowerVolume exec swayosd-client --output-volume lower
+bindsym --locked --no-warn XF86AudioMute exec swayosd-client --output-volume mute-toggle
+{{ end }}
+
+{{- if $swayTablet }}
+# Surface Go: idle/lock/display/suspend (AC/battery aware)
+exec_always "pkill -f '[/]home/r1ppl3/.local/bin/sway-power-idle.sh'; exec ~/.local/bin/sway-power-idle.sh"
+# Surface Go: power button (AC: lock+screen off, battery: suspend)
+bindsym --locked XF86PowerOff exec ~/.local/bin/sway-power-button.sh
+# Surface Go: touchscreen 3-finger gestures via lisgd
+exec_always "pkill -x lisgd; exec ~/.local/bin/sway-touch-gestures.sh"
+# Surface Go: on-screen keyboard (wvkbd; toggle with SIGRTMIN)
+exec_always "pkill -x wvkbd-mobintl; exec wvkbd-mobintl --hidden -H 340 -L 280"
+bindsym $mod+Shift+o exec ~/.local/bin/sway-onboard-toggle.sh
+# Surface Go: internal touchscreen follows eDP-1 transform
+input type:touch map_to_output eDP-1
+# Auto-rotation via iio-sensor-proxy
+exec_always "pkill -f '[/]home/r1ppl3/.local/bin/sway-rotate.sh'; pkill -f '[m]onitor-sensor --accel'; exec ~/.local/bin/sway-rotate.sh"
 {{ end }}
 
