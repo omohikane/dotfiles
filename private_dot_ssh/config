@@ -9,8 +9,10 @@ Include ~/.ssh/conf.d/*
 Host github.com
   HostName github.com
   User git
-  IdentityFile ~/.ssh/id_ed25519
+  IdentityFile ~/.ssh/id_ecdsa384
   IdentitiesOnly yes
+  AddKeysToAgent yes
+
 
 # --------------------------------------------------
 # Default Settings
@@ -18,7 +20,7 @@ Host github.com
 Host *
   ServerAliveInterval 60
   ServerAliveCountMax 3
-
+  AddKeysToAgent yes
   IdentitiesOnly yes
 
   # 1Passwordやssh-agent等のエージェントを使う場合
