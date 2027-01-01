@@ -5,3 +5,7 @@
 
 
 .config/environment.d/sway.conf
+
+{{- if eq .machine "surface-go" }}
+.config/goose
+{{- end }}
