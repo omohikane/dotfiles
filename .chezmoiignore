@@ -9,3 +9,7 @@
 {{- if eq .machine "surface-go" }}
 .config/goose
 {{- end }}
+{{- if ne .machine "laptop-main" }}
+.config/environment.d/ssh-agent.conf
+.local/share/applications/obsidian.desktop
+{{- end }}

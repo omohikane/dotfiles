@@ -26,7 +26,14 @@ output {{ index . "name" }} {
 }
 
 {{ end -}}
-{{- with $swayExtra }}{{ . }}{{ end -}}
+{{- with $swayExtra }}{{ . }}{{ end }}
+{{- if eq $alias "laptop-main" }}
+# === SSH agent (laptop-main) ===
+exec systemctl --user set-environment SSH_AUTH_SOCK=$XDG_RUNTIME_DIR/ssh-agent.socket
+exec dbus-update-activation-environment --systemd SSH_AUTH_SOCK=$XDG_RUNTIME_DIR/ssh-agent.socket
+# Obsidian に SSH_AUTH_SOCK を渡す（共通 config の Mod1+o を上書き）
+bindsym --no-warn Mod1+o exec env SSH_AUTH_SOCK=$XDG_RUNTIME_DIR/ssh-agent.socket obsidian
+{{ end }}
 {{- if $hasBrightness }}
 {{- if $swayosd }}
 bindsym XF86MonBrightnessUp exec swayosd-client --brightness +5 --device intel_backlight

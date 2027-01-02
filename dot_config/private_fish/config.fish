@@ -15,11 +15,6 @@ bind yy fish_clipboard_copy
 bind Y fish_clipboard_copy
 bind p fish_clipboard_paste
 
-# keychain
-if status is-interactive
-    keychain --eval --quiet id_ecdsa384 | source
-end
-
 function fish_user_key_bindings
   # fish vim mode
   fish_vi_key_bindings --no-erase
